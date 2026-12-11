@@ -11,7 +11,5 @@ services:
     env_file: .env
     depends_on: [db]
     ports: ["8000:8000"]
-    volumes:
-      - ./catalog:/catalog
 volumes:
   pgdata:

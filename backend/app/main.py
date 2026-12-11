@@ -1,18 +1,9 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.services import analysis, rules, safety
 
 app = FastAPI(title="Rafiqa API", version="0.1.0")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 class Checkin(BaseModel):
@@ -24,7 +15,7 @@ class Checkin(BaseModel):
 
 
 class PreviewRequest(BaseModel):
-    checkins: list[Checkin]
+    checkins: list[Checkin]  # oldest -> newest
 
 
 class EpdsRequest(BaseModel):
@@ -38,6 +29,7 @@ def health():
 
 @app.post("/recommendations/preview")
 def preview(req: PreviewRequest):
+    """Stateless demo endpoint so the mobile app can integrate before the database exists."""
     summary = analysis.summarize([c.model_dump() for c in req.checkins])
     recs = rules.recommend(summary, rules.load_catalog())
     return {"summary": summary, "recommendations": recs}
