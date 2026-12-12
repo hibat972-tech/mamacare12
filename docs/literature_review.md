@@ -1,39 +1,59 @@
-# Literature review — Rafiqa
+# Literature Review
 
-Working synthesis of the team research, not a completed systematic review. See [source index](research_sources.md).
+This document is a narrative synthesis of the team's research on postpartum well-being support and context-aware recommendation. Source IDs are listed in the [source index](research_sources.md).
 
-## 1. Problem and maternal needs
+## 1. Problem and Maternal Needs
 
-The project focuses on postpartum emotional well-being, stress, mood and sleep management. D1 describes a need for carefully evaluated digital support. D2 connects sleep disruption, social support, relaxation and physical recovery to candidate supportive activities. These findings justify investigating sleep, mood, energy, stress, loneliness, support availability and restrictions as inputs, not diagnosing illness using them. A focused review of postpartum needs and validated measurement instruments is still required. D1 reports prevalence estimates from the Powerly protocol; do not present these as independently verified prevalence statistics without checking the original epidemiological evidence and definitions.
+The project addresses postpartum emotional well-being, stress, mood and sleep. D1 establishes the need for carefully evaluated digital support. D2 links sleep disruption, social support, relaxation and physical recovery to candidate supportive activities.
 
-## 2. Evidence-based support
+Based on this evidence, Rafiqa collects sleep, mood, energy, stress, loneliness, support availability and restrictions as inputs for selecting support content. These inputs are not used to diagnose any condition.
 
-WHO's 2022 guideline (W1) provides a starting point for postnatal care. D2 contains 10 example activities with evidence levels, population, source IDs and caveats; 20 further rows are reserved. Evidence varies: breathing evidence includes general adults; sleep-block duration is an engineering suggestion rather than a proven dose; expressive writing has mixed findings. No draft activity should be considered clinically approved. Source population, directness, contraindications and Arabic wording require review. Screening and professional referral are separate from lifestyle ranking.
+Prevalence figures cited in D1 originate from the Powerly protocol. The project does not use them as independent epidemiological estimates.
 
-## 3. Related research
+## 2. Evidence-Based Support
 
-| Study | Approach as described in D1 | Relevance | Limitation |
+The WHO 2022 postnatal care guideline (W1) is the primary clinical reference. D2 holds 10 example activities, each with an evidence level, target population, source IDs and caveats; 20 further rows are reserved.
+
+The evidence behind the activities varies in strength:
+
+- **Breathing exercises:** the supporting evidence comes from general adult populations.
+- **Sleep-block duration:** this is an engineering parameter, not a clinically established dose.
+- **Expressive writing:** published findings are mixed.
+
+All 10 activities have the status *draft* and require specialist review of source population, directness of evidence, contraindications and Arabic wording. Screening and professional referral are handled separately from lifestyle-activity ranking.
+
+## 3. Related Research
+
+| Study | Approach (as summarized in D1) | Relevance to Rafiqa | Limitation |
 |---|---|---|---|
-| P3MH (P1) | Pilot trial, 130 participants; repeated EPDS surveys and personalized resources within primary care | Links questionnaire context, resources and professional care | Registry record; no published outcomes located by team; not an ML ranker |
-| Powerly (P2) | Protocol for 140 pregnant women, 28 days of app use vs usual care | Short daily interaction and study design | Protocol, not efficacy results; prenatal target differs |
-| Midwives (P3) | Next-day content click prediction from app logs in India and Ethiopia | User-item interactions and evaluation | Health workers, not mothers; clicks are not helpfulness |
+| P3MH (P1) | Pilot trial with 130 participants; repeated EPDS surveys and personalized resources in primary care | Connects questionnaire context, resources and professional care | Registry record only; no published outcomes identified; not an ML ranker |
+| Powerly (P2) | Protocol for 140 pregnant women; 28 days of app use versus usual care | Short daily interaction and study design | Protocol without efficacy results; prenatal population |
+| Midwives (P3) | Next-day content click prediction from app logs in India and Ethiopia | User–item interaction data and evaluation method | Health workers, not mothers; clicks do not measure helpfulness |
 
-## 4. Recommender systems
+## 4. Recommender Systems
 
-D3 reviews content-based, collaborative, knowledge-based, hybrid and learned recommendation. Collaborative filtering requires sufficient interaction history, whereas knowledge-based rules provide a starting point for cold start. D4 distinguishes context pre-filtering, post-filtering and contextual modeling. Rafiqa's proposed architecture combines rules with context-based ranking over reviewed candidates. T1 provides a healthcare recommender literature overview. See [technical design](recommender_design.md).
+D3 covers content-based, collaborative, knowledge-based, hybrid and learned recommendation. Collaborative filtering depends on accumulated interaction history, so knowledge-based rules are the appropriate starting point under cold-start conditions. D4 distinguishes three ways of using context: pre-filtering, post-filtering and contextual modeling. T1 provides an overview of recommender systems in healthcare.
 
-## 5. Existing applications
+Rafiqa combines rule-based eligibility filtering with context-based ranking over reviewed candidates. See the [recommender design](recommender_design.md).
 
-Team observations on 8 December 2026 compare Nara, Postpartum Journey and What to Expect (D6). The proposed differentiation is mother-centered Arabic support, concise check-ins, explained suggestions and a safety pathway. This is a scoped comparison, not proof of global novelty. See [comparison](similar_apps.md).
+## 5. Existing Applications
 
-## 6. Data and research gap
+The team compared Nara, Postpartum Journey and What to Expect on 8 December 2026 (D6). Rafiqa differentiates itself through mother-centered Arabic support, concise check-ins, explained suggestions and a safety pathway. The comparison covers three applications and does not establish global novelty. See the [comparison](similar_apps.md).
 
-D5 defines a user-day-item helpfulness target. A postpartum depression classification dataset would not supply this label unless it also contains recommendation-level feedback. No suitable real interaction dataset has been confirmed. Synthetic evaluation can validate the pipeline, not clinical effectiveness. The open research question is whether context-aware ranking improves perceived usefulness over the rule baseline under safety constraints. A small pilot can establish feasibility, not clinical efficacy.
+## 6. Data and Research Gap
 
-## 7. Remaining literature tasks
+D5 defines the learning target as user–day–item helpfulness. Postpartum depression classification datasets do not provide this label unless they also contain recommendation-level feedback. No suitable real interaction dataset has been identified so far.
 
-- Review primary evidence on postpartum stress, mood, sleep, fatigue and social support; document measurement choices.
-- Read the full WHO guideline and verify catalog source details and applicability.
-- Review Arabic EPDS validation, licensing, administration and local referral procedures with a specialist.
-- Verify technical references and search for public interaction datasets with suitable licenses and targets.
-- Define a realistic pilot protocol with supervisor and ethics approval.
+Synthetic evaluation validates the data pipeline and model comparison procedure. It does not provide evidence of clinical effectiveness.
+
+**Research question:** under safety constraints, does context-aware ranking improve perceived usefulness compared with a rule-based baseline?
+
+A small pilot can establish feasibility and perceived usefulness. Clinical efficacy requires a separately designed study.
+
+## 7. Planned Literature Work
+
+- Review primary evidence on postpartum stress, mood, sleep, fatigue and social support, and document the measurement choices.
+- Read the full WHO guideline and verify the catalog source details and their applicability.
+- Review the Arabic EPDS validation, licensing, administration and local referral procedures with a specialist.
+- Verify the technical references and search for public interaction datasets with suitable licenses and targets.
+- Define a pilot protocol with the supervisor and obtain ethics approval.

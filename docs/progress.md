@@ -1,25 +1,47 @@
-# Progress tracker
+# Progress Tracker
 
-As of 11 Dec 2026. Evidence: user-shared terminal output (28 Nov), repository screenshot (29 Nov), supplied Drive export. No live code audit performed.
+**As of 12 December 2026.** Basis: terminal output (28 Nov), repository screenshot (29 Nov) the Drive export, and user-reported setup/terminal results on 12 Dec. Statuses reflect these records; the source code has not been independently audited.
 
-## Confirmed
+## Completed
 
-- [x] Initial Git repository with main/dev and remote synchronization (reported Nov 28).
-- [x] Python backend environment installed; eight tests passed on Windows (Nov 28).
-- [x] Uvicorn served Swagger and OpenAPI locally (Nov 28).
-- [x] Team related-work summary, recommender research, context summary, dataset draft, competitor comparison and monthly plan exist in Drive.
-- [x] Activity catalog research workbook exists; 10 example entries, not specialist-approved.
-- [x] ER diagram file exists; review against actual schema pending.
+- [x] Git repository with `main` and `dev` branches, synchronized with the remote (28 Nov).
+- [x] Python backend environment installed; eight tests passed on Windows (28 Nov).
+- [x] Uvicorn served Swagger and the OpenAPI schema locally (28 Nov).
+- [x] Research documents in Drive: related-work summary, recommender research, context summary, dataset draft, competitor comparison and monthly plan.
+- [x] Activity catalog workbook with 10 example entries (status: draft, pending specialist approval).
+- [x] ER diagram file (review against the implemented schema is an open task).
 
-## Verify / next tasks
+## Infrastructure milestones (12 Dec)
 
-- [ ] Confirm repo is private and all team members have access (D7).
-- [ ] Verify latest Flutter code and each member's setup.
-- [ ] Fix Docker catalog path and run compose integration tests.
-- [ ] Connect PostgreSQL; check migrations and access controls.
-- [ ] Publish authentication/profile API contract and implement tests.
-- [ ] Reconcile input/output dictionary and schema with team decisions.
-- [ ] Confirm source details, catalog mapping, clinical review and approval process.
-- [ ] Obtain required ethics approval before any real data collection.
+- [x] Adopted Flutter + Supabase + FastAPI; development project `rafiqa-dev` created on Supabase.
+- [x] Executed demo SQL and confirmed `mother_profiles` and `daily_checkins` exist.
+- [x] Initial RLS configuration checked by user; cross-account enforcement remains untested.
+- [x] Configured local environment; `git check-ignore backend/.env` confirmed ignored.
+- [x] Started local `app.supabase_demo` via Uvicorn; Swagger and OpenAPI returned HTTP 200.
+- [x] Supabase test-user password login returned HTTP 200 after correcting input.
+- [x] Authenticated FastAPI `/demo/summary` returned HTTP 200 with zero records and null averages, demonstrating the initial read path.
+- [x] Documentation update pushed to `dev` (commit `7756b36`, 13 files). This release is a local package, not pushed.
+- [ ] Confirm Flutter end-to-end status and actual database write/read results; no fresh terminal transcript for this step is included in this release.
 
-Synthetic metrics are reported by D3 but were not rerun here. No current proof of real user study or clinical effectiveness.
+## Open Tasks
+
+**Backend and infrastructure**
+
+- [ ] Confirm the repository is private and every team member has access (D7).
+- [ ] Review old Docker catalog path if retained; test reproducible FastAPI startup.
+- [ ] Reconcile final Supabase migration and test two-account read/write isolation, unauthenticated access and invalid tokens.
+- [ ] Finalize Supabase Auth integration, profile/consent contract and protected FastAPI tests; integrate approved recommendation workflow.
+
+**App**
+
+- [ ] Verify the latest Flutter code and each member's development setup.
+
+**Research and governance**
+
+- [ ] Reconcile the input/output dictionary and the schema with team decisions.
+- [ ] Confirm source details, catalog mapping, clinical review and the approval process.
+- [ ] Obtain the required ethics approval before any real data collection.
+
+## Evaluation Status
+
+Reported metrics are synthetic results from D3. No real-user study has been conducted and clinical effectiveness has not been evaluated.
