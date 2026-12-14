@@ -89,3 +89,17 @@ The operational `mother_id` is a UUID from Supabase Auth. Research exports use a
 ## Prototype differences
 
 The current migration creates only `mother_profiles` and `daily_checkins`, with nullable mood, energy and sleep fields. Other fields in this dictionary (including consent, available time, screening, feedback and catalog metadata) describe target requirements, not verified deployed columns. See [database design](database_design.md).
+
+## Provisional enumerations (mobile app v0)
+
+The profile screen uses the following **provisional** value lists so that the form can be built and tested. They are proposals until the team and the supervisor approve them (see the open items in the [input and output specification](input_output_spec.md)). The keys are stored in the database; the Arabic labels are shown in the app (`mobile/lib/core/profile_options.dart`).
+
+| Field | Proposed keys |
+|---|---|
+| delivery_type | vaginal, cesarean, other |
+| feeding_type | breast, formula, mixed |
+| support_level | always, sometimes, rarely (already enforced by the database) |
+| support_topics | sleep, stress, loneliness, physical_recovery, baby_care, feeding |
+| consent_version | `dev-0` (development placeholder; the approved text and version come with the ethics approval) |
+
+The profile screen requires: delivery date (not in the future, at most two years back), support level, at least one support topic, and consent. `consent_at` is currently set by the app; the target contract sets it on the server. Run `supabase/migrations/003_profile_consent.sql` once in the development project to add the two consent columns.

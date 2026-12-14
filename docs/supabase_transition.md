@@ -50,3 +50,7 @@ Choose a suitable HTTPS host for FastAPI, configure environment variables privat
 ## Automated and manual checks
 
 `python -m pytest` (from `backend`) covers: no token and invalid token (401), authentication service down and missing configuration (503), summary and recommendation routes with a fake Supabase, out-of-range check-ins, and the CORS rule. Database-level isolation between two accounts cannot be tested without a real project: run `python tests/check_rls_manual.py` with two fictional test accounts (see the file header). Flutter end-to-end behaviour still needs a manual run.
+
+## Mobile app screens (profile flow)
+
+`mobile/lib/main.dart` now starts the real app: sign-in or registration, then the mother profile form on first login, then a home screen. Run `supabase/migrations/003_profile_consent.sql` in the SQL Editor once (after `001_demo.sql`) before using the profile form. Start the app as described in `docs/Run_on_Chrome_Guide.pdf`. The earlier integration demo screen is still available with `flutter run -t lib/supabase_demo.dart`.
