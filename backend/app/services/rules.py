@@ -1,9 +1,11 @@
 """Rule-based recommendation engine (the Baseline the ML model is compared against)."""
 import csv
+import os
 from pathlib import Path
 
 ENGINE_VERSION = "rules-0.1"
-CATALOG_PATH = Path(__file__).resolve().parents[3] / "catalog" / "recommendations_seed.csv"
+# CATALOG_PATH can be set in the environment (used in Docker, where the repository layout differs).
+CATALOG_PATH = Path(os.getenv("CATALOG_PATH") or Path(__file__).resolve().parents[3] / "catalog" / "recommendations_seed.csv")
 
 
 def load_catalog(path: Path = CATALOG_PATH) -> list[dict]:
