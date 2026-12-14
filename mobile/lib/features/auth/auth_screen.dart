@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
-import '../../core/logo.dart';
+import '../../core/page_art.dart';
 import '../../core/page_background.dart';
 import '../../core/strings.dart';
+import '../../core/widgets.dart';
 
 /// Registration and login in one screen (Supabase Auth).
 class AuthScreen extends StatefulWidget {
@@ -73,11 +74,11 @@ class _AuthScreenState extends State<AuthScreen> {
             padding: const EdgeInsets.all(24),
             shrinkWrap: true,
             children: [
-              const Center(child: MamaLogo(size: 100)),
+              const Center(child: PageArt(ArtKind.auth, size: 110)),
               const SizedBox(height: 8),
               Text(
                 _registerMode ? S.t('register') : S.t('login'),
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -86,7 +87,8 @@ class _AuthScreenState extends State<AuthScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
-              AutofillGroup(
+              SectionCard(
+                child: AutofillGroup(
                 child: Form(
                 key: _formKey,
                 child: Column(
@@ -96,7 +98,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       textDirection: TextDirection.ltr,
-                      decoration: InputDecoration(labelText: S.t('email')),
+                      decoration: InputDecoration(labelText: S.t('email'), prefixIcon: const Icon(Icons.mail_outline)),
                       validator: (v) =>
                           (v == null || !v.contains('@')) ? S.t('emailInvalid') : null,
                     ),
@@ -106,7 +108,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       obscureText: true,
                       autofillHints: [_registerMode ? AutofillHints.newPassword : AutofillHints.password],
                       textDirection: TextDirection.ltr,
-                      decoration: InputDecoration(labelText: S.t('password')),
+                      decoration: InputDecoration(labelText: S.t('password'), prefixIcon: const Icon(Icons.lock_outline)),
                       validator: (v) =>
                           (v == null || v.length < 6) ? S.t('passwordShort') : null,
                     ),
@@ -114,7 +116,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               ),
               ),
-              const SizedBox(height: 16),
+              ),
               FilledButton(
                 onPressed: _busy ? null : _submit,
                 child: Text(_registerMode ? S.t('createBtn') : S.t('enter')),

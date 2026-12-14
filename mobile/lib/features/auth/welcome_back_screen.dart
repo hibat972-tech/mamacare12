@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
-import '../../core/logo.dart';
+import '../../core/page_art.dart';
 import '../../core/page_background.dart';
 import '../../core/strings.dart';
 
@@ -35,7 +35,7 @@ class WelcomeBackScreen extends StatelessWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.all(24),
               children: [
-                const Center(child: MamaLogo(size: 120)),
+                const Center(child: PageArt(ArtKind.baby, size: 120)),
                 const SizedBox(height: 12),
                 Text(S.t('welcomeBack'),
                     style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),

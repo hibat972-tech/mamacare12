@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/page_art.dart';
 import '../../core/page_background.dart';
 import '../../core/strings.dart';
+import '../../core/widgets.dart';
 import 'checkin_service.dart';
 
 /// Daily check-in: mood, energy, stress, loneliness, sleep and pain.
@@ -23,6 +25,8 @@ class _CheckinScreenState extends State<CheckinScreen> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+
+  static const _faces = ['😞', '😕', '😐', '🙂', '😄'];
 
   @override
   void initState() {
@@ -79,49 +83,47 @@ class _CheckinScreenState extends State<CheckinScreen> {
     }
   }
 
-  Widget _scale(String title, String low, String high, int? value, void Function(int?) onChanged) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (var i = 1; i <= 5; i++)
-              ChoiceChip(
-                label: Text('$i'),
-                selected: value == i,
-                onSelected: _busy ? null : (on) => onChanged(on ? i : null),
-              ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text('1 = $low   ·   5 = $high', style: Theme.of(context).textTheme.bodySmall),
-      ],
+  Widget _scale(String icon, String title, String low, String high, int? value, void Function(int?) onChanged,
+      {bool faces = false}) {
+    return SectionCard(
+      icon: icon,
+      title: title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 1; i <= 5; i++)
+                ChoiceChip(
+                  label: Text(faces ? _faces[i - 1] : '$i', style: TextStyle(fontSize: faces ? 22 : 16)),
+                  showCheckmark: false,
+                  selected: value == i,
+                  onSelected: _busy ? null : (on) => onChanged(on ? i : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text('1 = $low   ·   5 = $high', style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
     );
   }
 
-  Widget _slider(String title, String valueText, double value, double min, double max, int divisions,
-      void Function(double) onChanged) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 20),
-          child: Text('$title: $valueText', style: Theme.of(context).textTheme.titleMedium),
-        ),
-        Slider(
-          value: value,
-          min: min,
-          max: max,
-          divisions: divisions,
-          label: valueText,
-          onChanged: _busy ? null : onChanged,
-        ),
-      ],
+  Widget _slider(String icon, String title, String valueText, double value, double min, double max,
+      int divisions, void Function(double) onChanged) {
+    return SectionCard(
+      icon: icon,
+      title: '$title: $valueText',
+      child: Slider(
+        value: value,
+        min: min,
+        max: max,
+        divisions: divisions,
+        label: valueText,
+        onChanged: _busy ? null : onChanged,
+      ),
     );
   }
 
@@ -140,20 +142,20 @@ class _CheckinScreenState extends State<CheckinScreen> {
                   child: ListView(
                     padding: const EdgeInsets.all(24),
                     children: [
-                      Text(S.t('checkinIntro')),
-                      _scale(S.t('qMood'), S.t('mood1'), S.t('mood5'), _mood,
-                          (v) => setState(() => _mood = v)),
-                      _scale(S.t('qEnergy'), S.t('energy1'), S.t('energy5'), _energy,
+                      PageHeader(art: ArtKind.checkin, title: S.t('dailyCheckin'), subtitle: S.t('checkinIntro')),
+                      _scale('💭', S.t('qMood'), S.t('mood1'), S.t('mood5'), _mood,
+                          (v) => setState(() => _mood = v),
+                          faces: true),
+                      _scale('⚡', S.t('qEnergy'), S.t('energy1'), S.t('energy5'), _energy,
                           (v) => setState(() => _energy = v)),
-                      _scale(S.t('qStress'), S.t('stress1'), S.t('stress5'), _stress,
+                      _scale('🌿', S.t('qStress'), S.t('stress1'), S.t('stress5'), _stress,
                           (v) => setState(() => _stress = v)),
-                      _scale(S.t('qLonely'), S.t('lonely1'), S.t('lonely5'), _loneliness,
+                      _scale('🤝', S.t('qLonely'), S.t('lonely1'), S.t('lonely5'), _loneliness,
                           (v) => setState(() => _loneliness = v)),
-                      _slider(S.t('qSleep'), '${_sleep.toStringAsFixed(1)}${S.t('hoursUnit')}', _sleep, 0, 14, 28,
-                          (v) => setState(() => _sleep = v)),
-                      _slider(S.t('qPain'), '${_pain.round()}', _pain, 0, 10, 10,
+                      _slider('🌙', S.t('qSleep'), '${_sleep.toStringAsFixed(1)}${S.t('hoursUnit')}', _sleep, 0,
+                          14, 28, (v) => setState(() => _sleep = v)),
+                      _slider('🩹', S.t('qPain'), '${_pain.round()}', _pain, 0, 10, 10,
                           (v) => setState(() => _pain = v)),
-                      const SizedBox(height: 16),
                       Text(S.t('checkinDisclaimer'), style: Theme.of(context).textTheme.bodySmall),
                       if (_error != null) ...[
                         const SizedBox(height: 8),

@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
-import '../../core/logo.dart';
+import '../../core/page_art.dart';
 import '../../core/page_background.dart';
 import '../../core/profile_options.dart';
 import '../../core/strings.dart';
+import '../../core/widgets.dart';
 import '../checkin/checkin_screen.dart';
 import '../onboarding/profile_screen.dart';
 
-/// Placeholder home screen. The daily check-in and the recommendations will be added here.
+/// Home page: a summary of the profile and the main actions.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.profile, required this.onProfileChanged});
 
@@ -28,13 +29,13 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final days = _daysSinceBirth();
     final email = Supabase.instance.client.auth.currentUser?.email ?? '';
-    final topics = (profile['support_topics'] as List? ?? [])
-        .map((e) {
+    final topics = (profile['support_topics'] as List? ?? []).map((e) {
       final pair = supportTopics[e.toString()];
       return pair == null ? e.toString() : S.pick(pair);
     }).join(S.isAr ? '، ' : ', ');
     final levelPair = supportLevels[profile['support_level']];
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('MamaCare'),
         actions: [
@@ -45,57 +46,80 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      extendBodyBehindAppBar: true,
       body: PageBackground(
         variant: 3,
         child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              const Center(child: MamaLogo(size: 90)),
-              const SizedBox(height: 8),
-              Text(S.t('welcome'), style: Theme.of(context).textTheme.headlineSmall),
-              Text(email, textDirection: TextDirection.ltr),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                const Center(child: PageArt(ArtKind.home, size: 120)),
+                const SizedBox(height: 8),
+                Text(
+                  S.t('welcome'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(email, textAlign: TextAlign.center, textDirection: TextDirection.ltr),
+                const SizedBox(height: 18),
+                SectionCard(
+                  icon: '🌸',
+                  title: S.t('yourProfile'),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
-                      Text(S.t('yourProfile'), style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      if (days != null) Text('${S.t('babyAge')}$days${S.t('days')}'),
-                      Text('${S.t('support')}${levelPair == null ? '-' : S.pick(levelPair)}'),
-                      if (topics.isNotEmpty) Text('${S.t('topicsNeeded')}$topics'),
+                      if (days != null)
+                        InfoTile(
+                          icon: '👶',
+                          label: S.t('babyAgeLabel'),
+                          value: '$days${S.t('days')}',
+                          color: const Color(0xFFFFE9D6),
+                        ),
+                      InfoTile(
+                        icon: '🤝',
+                        label: S.t('supportLabel'),
+                        value: levelPair == null ? '-' : S.pick(levelPair),
+                        color: const Color(0xFFE6F2FF),
+                      ),
+                      if (topics.isNotEmpty)
+                        InfoTile(
+                          icon: '🌿',
+                          label: S.t('topicsLabel'),
+                          value: topics,
+                          color: const Color(0xFFE4F5EA),
+                        ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const CheckinScreen()),
-                ),
-                child: Text(S.t('dailyCheckin')),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ProfileScreen(initial: profile, onSaved: onProfileChanged),
+                ActionCard(
+                  icon: '🌙',
+                  title: S.t('dailyCheckin'),
+                  subtitle: S.t('checkinSub'),
+                  color: const Color(0xFFE8EAF6),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const CheckinScreen()),
                   ),
                 ),
-                child: Text(S.t('editProfile')),
-              ),
-              const SizedBox(height: 24),
-              Text(S.t('comingSoon')),
-            ],
+                ActionCard(
+                  icon: '✏️',
+                  title: S.t('editProfile'),
+                  color: const Color(0xFFFCE4EC),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ProfileScreen(initial: profile, onSaved: onProfileChanged),
+                    ),
+                  ),
+                ),
+                SectionCard(
+                  icon: '💡',
+                  child: Text(S.t('comingSoon')),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

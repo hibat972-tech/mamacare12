@@ -76,6 +76,13 @@ class S {
     'support': ['الدعم حولك: ', 'Support around you: '],
     'topicsNeeded': ['مواضيع تحتاجين دعمًا فيها: ', 'Topics you need support with: '],
     'comingSoon': ['اقتراحات الدعم ستُضاف هنا قريبًا.', 'Support suggestions will be added here soon.'],
+    'babyAgeLabel': ['عمر الطفل', 'Baby age'],
+    'supportLabel': ['الدعم حولك', 'Support around you'],
+    'topicsLabel': ['مواضيع تحتاجين دعمًا فيها', 'Topics you need support with'],
+    'checkinSub': ['كيف حالك اليوم؟ دقيقة وحدة تكفي.', 'How are you today? One minute is enough.'],
+    'cardBirth': ['عن الولادة', 'About the birth'],
+    'cardBaby': ['عنكِ وعن طفلك', 'About you and your baby'],
+    'cardSupport': ['الدعم', 'Support'],
     'dailyCheckin': ['التقييم اليومي', 'Daily check-in'],
     'checkinIntro': [
       'كيف كان يومك؟ خذي لحظة للإجابة. لا توجد إجابات صحيحة أو خاطئة.',

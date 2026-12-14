@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/page_art.dart';
 import '../../core/page_background.dart';
 import '../../core/profile_options.dart';
 import '../../core/strings.dart';
+import '../../core/widgets.dart';
 import 'profile_service.dart';
 
 /// Mother profile form (first-time onboarding and later editing).
@@ -108,8 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 8),
-        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        padding: const EdgeInsets.only(top: 14, bottom: 8),
+        child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
       );
 
   /// One choice out of several (tap again to clear an optional choice).
@@ -179,50 +181,79 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(S.t('profileIntro')),
-              _section(S.t('deliveryDate')),
-              _dateRow(),
-              _section(S.t('deliveryType')),
-              _singleChoice(deliveryTypes, _deliveryType, (v) => setState(() => _deliveryType = v)),
-              _section(S.t('firstChild')),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: Text(S.t('yes')),
-                    selected: _firstChild == true,
-                    onSelected: (on) => setState(() => _firstChild = on ? true : null),
-                  ),
-                  ChoiceChip(
-                    label: Text(S.t('no')),
-                    selected: _firstChild == false,
-                    onSelected: (on) => setState(() => _firstChild = on ? false : null),
-                  ),
-                ],
+              PageHeader(art: ArtKind.profile, title: S.t('profile'), subtitle: S.t('profileIntro')),
+              SectionCard(
+                icon: '🍼',
+                title: S.t('cardBirth'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(S.t('deliveryDate'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    _dateRow(),
+                    _section(S.t('deliveryType')),
+                    _singleChoice(deliveryTypes, _deliveryType, (v) => setState(() => _deliveryType = v)),
+                  ],
+                ),
               ),
-              _section(S.t('feeding')),
-              _singleChoice(feedingTypes, _feedingType, (v) => setState(() => _feedingType = v)),
-              _section(S.t('supportLevel')),
-              _singleChoice(supportLevels, _supportLevel, (v) => setState(() => _supportLevel = v),
-                  clearable: false),
-              _section(S.t('supportTopics')),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final e in supportTopics.entries)
-                    FilterChip(
-                      label: Text(S.pick(e.value)),
-                      selected: _topics.contains(e.key),
-                      onSelected: (on) => setState(() {
-                        if (on) {
-                          _topics.add(e.key);
-                        } else {
-                          _topics.remove(e.key);
-                        }
-                      }),
+              SectionCard(
+                icon: '👶',
+                title: S.t('cardBaby'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(S.t('firstChild'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: Text(S.t('yes')),
+                          selected: _firstChild == true,
+                          onSelected: (on) => setState(() => _firstChild = on ? true : null),
+                        ),
+                        ChoiceChip(
+                          label: Text(S.t('no')),
+                          selected: _firstChild == false,
+                          onSelected: (on) => setState(() => _firstChild = on ? false : null),
+                        ),
+                      ],
                     ),
-                ],
+                    _section(S.t('feeding')),
+                    _singleChoice(feedingTypes, _feedingType, (v) => setState(() => _feedingType = v)),
+                  ],
+                ),
+              ),
+              SectionCard(
+                icon: '🤝',
+                title: S.t('cardSupport'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(S.t('supportLevel'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    _singleChoice(supportLevels, _supportLevel, (v) => setState(() => _supportLevel = v),
+                        clearable: false),
+                    _section(S.t('supportTopics')),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final e in supportTopics.entries)
+                          FilterChip(
+                            label: Text(S.pick(e.value)),
+                            selected: _topics.contains(e.key),
+                            onSelected: (on) => setState(() {
+                              if (on) {
+                                _topics.add(e.key);
+                              } else {
+                                _topics.remove(e.key);
+                              }
+                            }),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               CheckboxListTile(
