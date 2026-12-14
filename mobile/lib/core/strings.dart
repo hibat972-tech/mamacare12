@@ -79,6 +79,11 @@ class S {
     'signOut': ['خروج', 'Sign out'],
     'loadFailed': ['تعذّر تحميل الملف الشخصي: ', 'Could not load the profile: '],
     'retry': ['إعادة المحاولة', 'Retry'],
+    'welcomeBack': ['أهلًا بعودتك', 'Welcome back'],
+    'continueAs': ['متابعة بحساب: ', 'Continue as: '],
+    'useAnother': ['الدخول بحساب آخر', 'Sign in with another account'],
+    'createNew': ['إنشاء حساب جديد', 'Create a new account'],
+    'tagline': ['رفيقتك بعد الولادة', 'Your companion after birth'],
     'langSwitch': ['English', 'العربية'],
   };
 

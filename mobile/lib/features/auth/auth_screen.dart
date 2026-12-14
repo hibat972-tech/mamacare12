@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
+import '../../core/logo.dart';
+import '../../core/page_background.dart';
 import '../../core/strings.dart';
 
 /// Registration and login in one screen (Supabase Auth).
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.initialRegister = false});
+
+  final bool initialRegister;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -16,7 +21,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _registerMode = false;
+  late bool _registerMode = widget.initialRegister;
   bool _busy = false;
   String? _message;
 
@@ -43,6 +48,8 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
       }
+      // Lets the browser offer to save the credentials for next time.
+      TextInput.finishAutofillContext();
     } on AuthException catch (e) {
       if (mounted) setState(() => _message = '${S.t('failed')}${e.message}');
     } catch (_) {
@@ -55,14 +62,19 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: const Text('MamaCare'), actions: const [LanguageToggle()]),
-      body: Center(
+      body: PageBackground(
+        variant: 1,
+        child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: ListView(
             padding: const EdgeInsets.all(24),
             shrinkWrap: true,
             children: [
+              const Center(child: MamaLogo(size: 100)),
+              const SizedBox(height: 8),
               Text(
                 _registerMode ? S.t('register') : S.t('login'),
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -74,13 +86,15 @@ class _AuthScreenState extends State<AuthScreen> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
-              Form(
+              AutofillGroup(
+                child: Form(
                 key: _formKey,
                 child: Column(
                   children: [
                     TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
                       textDirection: TextDirection.ltr,
                       decoration: InputDecoration(labelText: S.t('email')),
                       validator: (v) =>
@@ -90,6 +104,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     TextFormField(
                       controller: _password,
                       obscureText: true,
+                      autofillHints: [_registerMode ? AutofillHints.newPassword : AutofillHints.password],
                       textDirection: TextDirection.ltr,
                       decoration: InputDecoration(labelText: S.t('password')),
                       validator: (v) =>
@@ -97,6 +112,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                   ],
                 ),
+              ),
               ),
               const SizedBox(height: 16),
               FilledButton(
@@ -119,6 +135,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

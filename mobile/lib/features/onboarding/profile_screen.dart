@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/page_background.dart';
 import '../../core/profile_options.dart';
 import '../../core/strings.dart';
 import 'profile_service.dart';
@@ -168,8 +169,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final editing = widget.initial != null;
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: Text(editing ? S.t('editProfile') : S.t('profile'))),
-      body: Center(
+      body: PageBackground(
+        variant: 2,
+        child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(
@@ -240,6 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

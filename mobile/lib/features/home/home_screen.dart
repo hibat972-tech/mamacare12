@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../app.dart';
+import '../../core/logo.dart';
+import '../../core/page_background.dart';
 import '../../core/profile_options.dart';
 import '../../core/strings.dart';
 import '../onboarding/profile_screen.dart';
@@ -42,12 +44,17 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
+      extendBodyBehindAppBar: true,
+      body: PageBackground(
+        variant: 3,
+        child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              const Center(child: MamaLogo(size: 90)),
+              const SizedBox(height: 8),
               Text(S.t('welcome'), style: Theme.of(context).textTheme.headlineSmall),
               Text(email, textDirection: TextDirection.ltr),
               const SizedBox(height: 16),
@@ -80,6 +87,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

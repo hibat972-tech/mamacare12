@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config.dart';
+import 'core/logo.dart';
+import 'core/page_background.dart';
 import 'core/strings.dart';
 import 'features/auth/auth_screen.dart';
+import 'features/auth/welcome_back_screen.dart';
 import 'features/onboarding/profile_gate.dart';
 
 class MamaCareApp extends StatelessWidget {
@@ -20,6 +23,11 @@ class MamaCareApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8E6C9E)),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+            ),
           ),
           builder: (context, child) => Directionality(
             textDirection: S.isAr ? TextDirection.rtl : TextDirection.ltr,
@@ -41,21 +49,28 @@ class LanguageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('MamaCare', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-              const SizedBox(height: 24),
-              const Text('اختاري اللغة / Choose your language', textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: () => S.lang.value = 'ar', child: const Text('العربية')),
-              const SizedBox(height: 8),
-              FilledButton(onPressed: () => S.lang.value = 'en', child: const Text('English')),
-            ],
+      body: PageBackground(
+        variant: 0,
+        hasAppBar: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(24),
+              children: [
+                const Center(child: MamaLogo(size: 130)),
+                const SizedBox(height: 12),
+                Text('MamaCare',
+                    style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                const Text('اختاري اللغة / Choose your language', textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton(onPressed: () => S.lang.value = 'ar', child: const Text('العربية')),
+                const SizedBox(height: 8),
+                FilledButton(onPressed: () => S.lang.value = 'en', child: const Text('English')),
+              ],
+            ),
           ),
         ),
       ),
@@ -76,18 +91,46 @@ class LanguageToggle extends StatelessWidget {
   }
 }
 
-/// Shows the sign-in screen, or the profile flow when a session exists.
-class AuthGate extends StatelessWidget {
+/// Decides what to show: a welcome-back choice (when a saved session exists at start-up),
+/// the sign-in / register screen, or the profile flow.
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  final _auth = Supabase.instance.client.auth;
+  // With a saved session the user first chooses what to do; otherwise go straight on.
+  late bool _decided = _auth.currentSession == null;
+  bool _startRegister = false;
+
+  Future<void> _switchAccount({required bool register}) async {
+    await _auth.signOut();
+    if (!mounted) return;
+    setState(() {
+      _decided = true;
+      _startRegister = register;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final auth = Supabase.instance.client.auth;
     return StreamBuilder<AuthState>(
-      stream: auth.onAuthStateChange,
+      stream: _auth.onAuthStateChange,
       builder: (context, snapshot) {
-        final session = auth.currentSession;
-        if (session == null) return const AuthScreen();
+        final session = _auth.currentSession;
+        if (session == null) {
+          return AuthScreen(key: ValueKey(_startRegister), initialRegister: _startRegister);
+        }
+        if (!_decided) {
+          return WelcomeBackScreen(
+            onContinue: () => setState(() => _decided = true),
+            onOtherAccount: () => _switchAccount(register: false),
+            onCreateAccount: () => _switchAccount(register: true),
+          );
+        }
         return ProfileGate(key: ValueKey(session.user.id));
       },
     );
