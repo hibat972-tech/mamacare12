@@ -6,6 +6,7 @@ import '../../core/logo.dart';
 import '../../core/page_background.dart';
 import '../../core/profile_options.dart';
 import '../../core/strings.dart';
+import '../checkin/checkin_screen.dart';
 import '../onboarding/profile_screen.dart';
 
 /// Placeholder home screen. The daily check-in and the recommendations will be added here.
@@ -74,6 +75,13 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const CheckinScreen()),
+                ),
+                child: Text(S.t('dailyCheckin')),
+              ),
+              const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
