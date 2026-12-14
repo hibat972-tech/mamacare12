@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../app.dart';
+import '../../core/strings.dart';
+
 /// Registration and login in one screen (Supabase Auth).
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -35,15 +38,15 @@ class _AuthScreenState extends State<AuthScreen> {
       if (_registerMode) {
         final res = await auth.signUp(email: _email.text.trim(), password: _password.text);
         if (res.session == null && mounted) {
-          setState(() => _message = 'تم إنشاء الحساب. إذا طُلب تأكيد البريد، أكّدي ثم سجّلي الدخول.');
+          setState(() => _message = S.t('accountCreated'));
         }
       } else {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
       }
     } on AuthException catch (e) {
-      if (mounted) setState(() => _message = 'تعذّر الإكمال: ${e.message}');
+      if (mounted) setState(() => _message = '${S.t('failed')}${e.message}');
     } catch (_) {
-      if (mounted) setState(() => _message = 'حدث خطأ. تأكدي من الاتصال بالإنترنت وحاولي مجددًا.');
+      if (mounted) setState(() => _message = S.t('genericError'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -52,7 +55,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('MamaCare')),
+      appBar: AppBar(title: const Text('MamaCare'), actions: const [LanguageToggle()]),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
@@ -61,13 +64,13 @@ class _AuthScreenState extends State<AuthScreen> {
             shrinkWrap: true,
             children: [
               Text(
-                _registerMode ? 'إنشاء حساب' : 'تسجيل الدخول',
+                _registerMode ? S.t('register') : S.t('login'),
                 style: Theme.of(context).textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
-                'نسخة تجريبية: استخدمي بيانات وهمية فقط.',
+              Text(
+                S.t('demoNote'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -79,18 +82,18 @@ class _AuthScreenState extends State<AuthScreen> {
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       textDirection: TextDirection.ltr,
-                      decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
+                      decoration: InputDecoration(labelText: S.t('email')),
                       validator: (v) =>
-                          (v == null || !v.contains('@')) ? 'أدخلي بريدًا صحيحًا' : null,
+                          (v == null || !v.contains('@')) ? S.t('emailInvalid') : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _password,
                       obscureText: true,
                       textDirection: TextDirection.ltr,
-                      decoration: const InputDecoration(labelText: 'كلمة السر'),
+                      decoration: InputDecoration(labelText: S.t('password')),
                       validator: (v) =>
-                          (v == null || v.length < 6) ? '6 أحرف على الأقل' : null,
+                          (v == null || v.length < 6) ? S.t('passwordShort') : null,
                     ),
                   ],
                 ),
@@ -98,7 +101,7 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _busy ? null : _submit,
-                child: Text(_registerMode ? 'إنشاء الحساب' : 'دخول'),
+                child: Text(_registerMode ? S.t('createBtn') : S.t('enter')),
               ),
               TextButton(
                 onPressed: _busy
@@ -107,7 +110,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           _registerMode = !_registerMode;
                           _message = null;
                         }),
-                child: Text(_registerMode ? 'لدي حساب: تسجيل الدخول' : 'ليس لدي حساب: إنشاء حساب'),
+                child: Text(_registerMode ? S.t('haveAccount') : S.t('noAccount')),
               ),
               if (_message != null) ...[
                 const SizedBox(height: 12),

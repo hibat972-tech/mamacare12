@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config.dart';
+import 'core/strings.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/onboarding/profile_gate.dart';
 
@@ -10,18 +11,67 @@ class MamaCareApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MamaCare',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8E6C9E)),
+    // Rebuilds the whole app when the language changes (text and direction).
+    return ValueListenableBuilder<String?>(
+      valueListenable: S.lang,
+      builder: (context, lang, _) {
+        return MaterialApp(
+          title: 'MamaCare',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8E6C9E)),
+          ),
+          builder: (context, child) => Directionality(
+            textDirection: S.isAr ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: !AppConfig.isConfigured
+              ? const ConfigMissingScreen()
+              : (lang == null ? const LanguageScreen() : const AuthGate()),
+        );
+      },
+    );
+  }
+}
+
+/// First screen: the user chooses Arabic or English.
+class LanguageScreen extends StatelessWidget {
+  const LanguageScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('MamaCare', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              const Text('اختاري اللغة / Choose your language', textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: () => S.lang.value = 'ar', child: const Text('العربية')),
+              const SizedBox(height: 8),
+              FilledButton(onPressed: () => S.lang.value = 'en', child: const Text('English')),
+            ],
+          ),
+        ),
       ),
-      // The app is Arabic, so the whole interface is right-to-left.
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
-      home: AppConfig.isConfigured ? const AuthGate() : const ConfigMissingScreen(),
+    );
+  }
+}
+
+/// A small button that switches between Arabic and English.
+class LanguageToggle extends StatelessWidget {
+  const LanguageToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () => S.lang.value = S.isAr ? 'en' : 'ar',
+      child: Text(S.t('langSwitch')),
     );
   }
 }
@@ -49,14 +99,11 @@ class ConfigMissingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'الإعدادات ناقصة: شغّلي التطبيق مع SUPABASE_URL و SUPABASE_KEY (انظري docs/Run_on_Chrome_Guide.pdf).',
-            textAlign: TextAlign.center,
-          ),
+          padding: const EdgeInsets.all(24),
+          child: Text(S.t('configMissing'), textAlign: TextAlign.center),
         ),
       ),
     );

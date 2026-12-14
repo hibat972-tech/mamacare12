@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/strings.dart';
 import '../home/home_screen.dart';
 import 'profile_screen.dart';
 import 'profile_service.dart';
@@ -16,7 +17,11 @@ class _ProfileGateState extends State<ProfileGate> {
   final _service = ProfileService();
   late Future<Map<String, dynamic>?> _future = _service.load();
 
-  void _reload() => setState(() => _future = _service.load());
+  void _reload() {
+    setState(() {
+      _future = _service.load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +37,12 @@ class _ProfileGateState extends State<ProfileGate> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('تعذّر تحميل الملف الشخصي.'),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text('${S.t('loadFailed')}${snapshot.error}', textAlign: TextAlign.center),
+                  ),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: _reload, child: const Text('إعادة المحاولة')),
+                  FilledButton(onPressed: _reload, child: Text(S.t('retry'))),
                 ],
               ),
             ),

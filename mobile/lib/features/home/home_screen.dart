@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../app.dart';
 import '../../core/profile_options.dart';
+import '../../core/strings.dart';
 import '../onboarding/profile_screen.dart';
 
 /// Placeholder home screen. The daily check-in and the recommendations will be added here.
@@ -24,15 +26,19 @@ class HomeScreen extends StatelessWidget {
     final days = _daysSinceBirth();
     final email = Supabase.instance.client.auth.currentUser?.email ?? '';
     final topics = (profile['support_topics'] as List? ?? [])
-        .map((e) => supportTopics[e.toString()] ?? e.toString())
-        .join('، ');
+        .map((e) {
+      final pair = supportTopics[e.toString()];
+      return pair == null ? e.toString() : S.pick(pair);
+    }).join(S.isAr ? '، ' : ', ');
+    final levelPair = supportLevels[profile['support_level']];
     return Scaffold(
       appBar: AppBar(
         title: const Text('MamaCare'),
         actions: [
+          const LanguageToggle(),
           TextButton(
             onPressed: () => Supabase.instance.client.auth.signOut(),
-            child: const Text('خروج'),
+            child: Text(S.t('signOut')),
           ),
         ],
       ),
@@ -42,7 +48,7 @@ class HomeScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text('أهلًا بكِ', style: Theme.of(context).textTheme.headlineSmall),
+              Text(S.t('welcome'), style: Theme.of(context).textTheme.headlineSmall),
               Text(email, textDirection: TextDirection.ltr),
               const SizedBox(height: 16),
               Card(
@@ -51,11 +57,11 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ملفك الشخصي', style: Theme.of(context).textTheme.titleMedium),
+                      Text(S.t('yourProfile'), style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 8),
-                      if (days != null) Text('عمر الطفل: $days يومًا'),
-                      Text('الدعم حولك: ${supportLevels[profile['support_level']] ?? '-'}'),
-                      if (topics.isNotEmpty) Text('مواضيع تحتاجين دعمًا فيها: $topics'),
+                      if (days != null) Text('${S.t('babyAge')}$days${S.t('days')}'),
+                      Text('${S.t('support')}${levelPair == null ? '-' : S.pick(levelPair)}'),
+                      if (topics.isNotEmpty) Text('${S.t('topicsNeeded')}$topics'),
                     ],
                   ),
                 ),
@@ -67,10 +73,10 @@ class HomeScreen extends StatelessWidget {
                     builder: (_) => ProfileScreen(initial: profile, onSaved: onProfileChanged),
                   ),
                 ),
-                child: const Text('تعديل الملف الشخصي'),
+                child: Text(S.t('editProfile')),
               ),
               const SizedBox(height: 24),
-              const Text('التقييم اليومي واقتراحات الدعم ستُضاف هنا قريبًا.'),
+              Text(S.t('comingSoon')),
             ],
           ),
         ),
