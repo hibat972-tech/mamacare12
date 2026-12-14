@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Small original illustrations, drawn in code, one for each kind of page.
-enum ArtKind { auth, profile, home, checkin, baby }
+enum ArtKind { auth, profile, home, checkin, baby, tips }
 
 class PageArt extends StatelessWidget {
   const PageArt(this.kind, {super.key, this.size = 100});
@@ -59,6 +59,8 @@ class _ArtPainter extends CustomPainter {
         _checkin(canvas);
       case ArtKind.baby:
         _baby(canvas);
+      case ArtKind.tips:
+        _tips(canvas);
     }
   }
 
@@ -155,6 +157,37 @@ class _ArtPainter extends CustomPainter {
     c.drawCircle(const Offset(35, 70), 4.5, _fill(0x66F48FB1));
     c.drawCircle(const Offset(65, 70), 4.5, _fill(0x66F48FB1));
     c.drawArc(const Rect.fromLTWH(44, 68, 12, 9), 0.3, math.pi - 0.6, false, _stroke(0xFFC2185B, 1.6));
+  }
+
+  // A light bulb with rays.
+  void _tips(Canvas c) {
+    c.drawCircle(const Offset(50, 50), 48, _fill(0xFFFFFDE7));
+    for (final deg in [-160.0, -130.0, -100.0, -80.0, -50.0, -20.0]) {
+      final a = deg * math.pi / 180;
+      c.drawLine(
+        Offset(50 + 28 * math.cos(a), 42 + 28 * math.sin(a)),
+        Offset(50 + 36 * math.cos(a), 42 + 36 * math.sin(a)),
+        _stroke(0xFFFFB300, 3),
+      );
+    }
+    c.drawCircle(const Offset(50, 42), 19, _fill(0xFFFFD54F));
+    c.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(41, 58, 18, 9), const Radius.circular(3)),
+      _fill(0xFFFFD54F),
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(const Rect.fromLTWH(41, 66, 18, 7), const Radius.circular(3)),
+      _fill(0xFF9E9E9E),
+    );
+    c.drawArc(const Rect.fromLTWH(38, 31, 12, 12), math.pi, math.pi / 2, false, _stroke(0xFFFFFFFF, 2.4));
+    final heart = Path()
+      ..moveTo(50, 52)
+      ..cubicTo(42, 46, 44, 38, 48, 38)
+      ..cubicTo(49.5, 38, 50, 39, 50, 40)
+      ..cubicTo(50, 39, 50.5, 38, 52, 38)
+      ..cubicTo(56, 38, 58, 46, 50, 52)
+      ..close();
+    c.drawPath(heart, _fill(0xFFEC407A));
   }
 
   @override

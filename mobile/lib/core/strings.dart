@@ -83,6 +83,26 @@ class S {
     'cardBirth': ['عن الولادة', 'About the birth'],
     'cardBaby': ['عنكِ وعن طفلك', 'About you and your baby'],
     'cardSupport': ['الدعم', 'Support'],
+    'todaySuggestions': ['اقتراحات اليوم', "Today's suggestions"],
+    'suggestionsSub': ['اقتراحات بسيطة مبنية على تقييماتك الأخيرة.', 'Simple ideas based on your recent check-ins.'],
+    'suggestionsDraft': [
+      'اقتراحات تجريبية قيد مراجعة مختصة، وليست نصيحة طبية.',
+      'Experimental suggestions pending specialist review. They are not medical advice.'
+    ],
+    'arabicOnlyNote': ['', 'The suggestion texts are currently available in Arabic only.'],
+    'whyPrefix': ['السبب: ', 'Why: '],
+    'noCheckinYet': ['لا توجد تقييمات بعد. أجيبي عن التقييم اليومي لتظهر اقتراحاتك.', 'No check-ins yet. Do your daily check-in so your suggestions can appear.'],
+    'noSuggestionsNow': [
+      'لا توجد اقتراحات خاصة اليوم، وهذا شيء جيد. استمري بالتقييم اليومي.',
+      'No special suggestions today, which is a good sign. Keep doing your daily check-in.'
+    ],
+    'errApiNetwork': [
+      'تعذّر الوصول إلى الخادم. تأكدي أن خادم FastAPI يعمل (انظري docs/supabase_transition.md) ثم أعيدي المحاولة.',
+      'Could not reach the server. Make sure the FastAPI server is running (see docs/supabase_transition.md) and try again.'
+    ],
+    'errApiAuth': ['انتهت الجلسة. سجّلي الدخول من جديد.', 'Your session has expired. Please sign in again.'],
+    'errApiServer': ['حدث خطأ في الخادم. حاولي لاحقًا.', 'The server returned an error. Please try again later.'],
+    'suggestionsCardSub': ['من تقييماتك الأخيرة', 'From your recent check-ins'],
     'dailyCheckin': ['التقييم اليومي', 'Daily check-in'],
     'checkinIntro': [
       'كيف كان يومك؟ خذي لحظة للإجابة. لا توجد إجابات صحيحة أو خاطئة.',

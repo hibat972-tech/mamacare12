@@ -9,6 +9,7 @@ import '../../core/strings.dart';
 import '../../core/widgets.dart';
 import '../checkin/checkin_screen.dart';
 import '../onboarding/profile_screen.dart';
+import '../suggestions/suggestions_screen.dart';
 
 /// Home page: a summary of the profile and the main actions.
 class HomeScreen extends StatelessWidget {
@@ -103,6 +104,15 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 ActionCard(
+                  icon: '💡',
+                  title: S.t('todaySuggestions'),
+                  subtitle: S.t('suggestionsCardSub'),
+                  color: const Color(0xFFFFF3C4),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const SuggestionsScreen()),
+                  ),
+                ),
+                ActionCard(
                   icon: '✏️',
                   title: S.t('editProfile'),
                   color: const Color(0xFFFCE4EC),
@@ -111,10 +121,6 @@ class HomeScreen extends StatelessWidget {
                       builder: (_) => ProfileScreen(initial: profile, onSaved: onProfileChanged),
                     ),
                   ),
-                ),
-                SectionCard(
-                  icon: '💡',
-                  child: Text(S.t('comingSoon')),
                 ),
               ],
             ),
