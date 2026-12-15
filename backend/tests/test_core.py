@@ -48,3 +48,11 @@ def test_api_health_and_epds():
     assert client.get("/health").json() == {"status": "ok"}
     r = client.post("/screening/epds", json={"answers": [0] * 9 + [2]})
     assert r.json()["safety_mode"] is True
+
+
+def test_catalog_is_well_formed():
+    catalog = rules.load_catalog()
+    ids = [item["recommendation_id"] for item in catalog]
+    assert len(ids) == len(set(ids))
+    assert {item["category"] for item in catalog} == {"rest", "social", "emotional", "educational"}
+    assert all(item["content_ar"].strip() and item["status"] in ("draft", "approved") for item in catalog)

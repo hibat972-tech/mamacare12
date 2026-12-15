@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import supabase_auth
+from app.services import rules
 from app.main import app
 
 USER_ID = "11111111-1111-1111-1111-111111111111"
@@ -151,7 +152,14 @@ def test_today_records_history_and_returns_history_ids(client, monkeypatch):
 
 def test_today_reuses_todays_history_without_new_rows(client, monkeypatch):
     posts = []
-    history = [{"history_id": 7, "recommendation_id": "1"}, {"history_id": 8, "recommendation_id": "2"}]
+    # Only two rest items, so the fake (which ignores date filters) cannot make a new item outrank them.
+    full = rules.load_catalog()
+    monkeypatch.setattr(rules, "load_catalog", lambda: [x for x in full if x["recommendation_id"] in ("1", "2")])
+    history = [
+        {"history_id": 7, "recommendation_id": "1"},
+        {"history_id": 8, "recommendation_id": "2"},
+        {"history_id": 9, "recommendation_id": "9"},
+    ]
     feedback = [{"history_id": 7, "helpful": 4, "tried": True}]
     monkeypatch.setattr(
         supabase_auth.httpx, "AsyncClient",
