@@ -119,6 +119,10 @@ class S {
     'metricSleep': ['النوم (ساعات)', 'Sleep (hours)'],
     'avgPrefix': ['المتوسط: ', 'Average: '],
     'daysRecorded': ['أيام مسجّلة', 'Days recorded'],
+    'feedbackQuestion': ['هل كان الاقتراح مفيدًا؟', 'Was this suggestion helpful?'],
+    'triedIt': ['جرّبته', 'I tried it'],
+    'feedbackThanks': ['شكرًا، تم حفظ رأيك.', 'Thanks, your feedback is saved.'],
+    'feedbackError': ['تعذّر حفظ رأيك. حاولي مجددًا.', 'Could not save your feedback. Please try again.'],
     'dailyCheckin': ['التقييم اليومي', 'Daily check-in'],
     'checkinIntro': [
       'كيف كان يومك؟ خذي لحظة للإجابة. لا توجد إجابات صحيحة أو خاطئة.',

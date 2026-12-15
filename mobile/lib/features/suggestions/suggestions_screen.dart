@@ -5,6 +5,7 @@ import '../../core/page_background.dart';
 import '../../core/strings.dart';
 import '../../core/widgets.dart';
 import '../checkin/checkin_screen.dart';
+import 'feedback_row.dart';
 import 'suggestions_service.dart';
 
 /// Today's suggestions, produced by the rule-based engine from the mother's own check-ins.
@@ -85,6 +86,12 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
               ),
             ),
           ],
+          if (r['history_id'] != null)
+            FeedbackRow(
+              historyId: (r['history_id'] as num).toInt(),
+              initialHelpful: ((r['feedback'] as Map?)?['helpful'] as num?)?.toInt(),
+              initialTried: (r['feedback'] as Map?)?['tried'] as bool?,
+            ),
         ],
       ),
     );

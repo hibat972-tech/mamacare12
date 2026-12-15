@@ -34,6 +34,7 @@ Checked by running the code on the developer's own machine with a separate Supab
 - [x] `GET /recommendations/today` returns rule-based suggestions with reasons for the signed-in mother's own check-ins; the app displays them.
 - [x] Seven-day progress charts read from `daily_checkins`.
 - [x] Wireframes and a run guide added to `docs/`.
+- [x] Backend records each shown suggestion (`recommendation_history`) and stores feedback (`POST /feedback`); 30 pytest tests pass (the new routes are tested with a fake Supabase client; the live database path is not yet tested).
 
 Not verified: Docker build, the same checks on the team project `rafiqa-dev`, any claim about the team's own environment, and the draft migration `002` (not applied).
 

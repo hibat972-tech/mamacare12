@@ -214,7 +214,8 @@ rafiqa/
 │   └── migrations/
 │       ├── 001_demo.sql
 │       ├── 002_recommendations_DRAFT.sql
-│       └── 003_profile_consent.sql
+│       ├── 003_profile_consent.sql
+│       └── 004_recommendation_feedback.sql
 │
 ├── ml/
 │   ├── generate_synthetic.py
@@ -249,7 +250,7 @@ rafiqa/
 └── README.md
 ```
 
-The Supabase migration directory contains the cloud database implementation: `001_demo.sql` (profile and check-in tables with Row Level Security) and `003_profile_consent.sql` (consent fields) are applied; `002_recommendations_DRAFT.sql` (recommendation history, feedback, EPDS responses and safety events) is a **draft that has not been applied** and needs team and specialist review. The original `db/schema.sql` and Docker configuration are retained as draft or optional local-development resources and are not the authoritative deployed database schema.
+The Supabase migration directory contains the cloud database implementation: `001_demo.sql` (profile and check-in tables with Row Level Security) and `003_profile_consent.sql` (consent fields) are applied; `004_recommendation_feedback.sql` (recommendation history and feedback) is applied in the development project; `002_recommendations_DRAFT.sql` (EPDS responses and safety events) is a **draft that has not been applied** and needs team and specialist review. The original `db/schema.sql` and Docker configuration are retained as draft or optional local-development resources and are not the authoritative deployed database schema.
 
 Local datasets, trained models, virtual environments, and secret configuration files must not be committed.
 
@@ -322,7 +323,10 @@ Apply the database migrations using the Supabase SQL Editor, in this order:
 ```text
 supabase/migrations/001_demo.sql
 supabase/migrations/003_profile_consent.sql
+supabase/migrations/004_recommendation_feedback.sql
 ```
+
+Without migration 004 the app still works; the feedback controls are simply not shown.
 
 The initial integration includes:
 
@@ -355,7 +359,8 @@ Endpoints:
 | POST | `/recommendations/preview` | Stateless demo: check-ins are sent in the request body. |
 | POST | `/screening/epds` | EPDS safety rule check (cut-off not set; specialist input required). |
 | GET | `/demo/summary` | Seven-day means of the signed-in mother's check-ins (Supabase token required). |
-| GET | `/recommendations/today` | Rule-based suggestions from the signed-in mother's stored check-ins (Supabase token required). |
+| GET | `/recommendations/today` | Rule-based suggestions from the signed-in mother's stored check-ins; each shown suggestion is recorded in `recommendation_history` (Supabase token required). |
+| POST | `/feedback` | Stores the mother's feedback (1-5 stars, tried) about one shown suggestion (Supabase token required). |
 
 Token-protected endpoints verify the user's Supabase access token and query the database with that token, so Row Level Security applies. `app.supabase_demo` is kept only for backward compatibility and re-exports `app.main`.
 
@@ -459,7 +464,7 @@ Last updated: December 15, 2026.
 - [x] Supabase project, `mother_profiles` and `daily_checkins` tables, Row Level Security.
 - [x] Backend token verification and user-scoped database reads.
 - [x] Cross-user isolation checked on a separate test project (7 of 7 checks passed with two fictional accounts).
-- [x] Flutter application: registration and sign-in, mother profile, daily check-in, today's suggestions (from the FastAPI rule-based engine) and a seven-day progress view; Arabic and English; tested in Chrome.
+- [x] Flutter application: registration and sign-in, mother profile, daily check-in, today's suggestions (from the FastAPI rule-based engine) with star feedback, and a seven-day progress view; Arabic and English; tested in Chrome.
 - [x] Application wireframes and run guide (`docs/`).
 
 ### In Progress
@@ -473,7 +478,6 @@ Last updated: December 15, 2026.
 ### Planned
 
 - [ ] EPDS screening screens and safety pathway (after specialist review).
-- [ ] Recommendation feedback collection and history.
 - [ ] Complete hybrid recommendation engine and ranking evaluation.
 - [ ] Ethical approval and consent procedures.
 - [ ] Real participant evaluation, subject to approval.

@@ -18,7 +18,8 @@ class FakeResponse:
         return self._body
 
 
-def make_fake_client(auth_status=200, rows=None, raise_error=False, calls=None):
+def make_fake_client(auth_status=200, rows=None, raise_error=False, calls=None, history=None, feedback=None,
+                     history_table_missing=False, posts=None):
     class FakeClient:
         def __init__(self, *a, **k):
             pass
@@ -36,7 +37,20 @@ def make_fake_client(auth_status=200, rows=None, raise_error=False, calls=None):
                 raise httpx.ConnectError("down")
             if url.endswith("/auth/v1/user"):
                 return FakeResponse(auth_status, {"id": USER_ID} if auth_status == 200 else {})
+            if url.endswith("/recommendation_history"):
+                return FakeResponse(404, {}) if history_table_missing else FakeResponse(200, history or [])
+            if url.endswith("/recommendation_feedback"):
+                return FakeResponse(200, feedback or [])
             return FakeResponse(200, rows or [])
+
+        async def post(self, url, headers=None, json=None, params=None):
+            if posts is not None:
+                posts.append((url, json, headers))
+            if url.endswith("/recommendation_history"):
+                if history_table_missing:
+                    return FakeResponse(404, {})
+                return FakeResponse(201, [{**item, "history_id": 100 + i} for i, item in enumerate(json)])
+            return FakeResponse(201, [])
 
     return FakeClient
 
@@ -118,3 +132,72 @@ def test_cors_allows_local_flutter_web_port_only(client):
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:54321"
     bad = client.options("/demo/summary", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+LOW_SLEEP_ROWS = [{"mood": 3, "energy": 3, "sleep_hours": 3.5, "stress": None, "loneliness": None} for _ in range(5)]
+
+
+def test_today_records_history_and_returns_history_ids(client, monkeypatch):
+    posts = []
+    monkeypatch.setattr(supabase_auth.httpx, "AsyncClient", make_fake_client(rows=LOW_SLEEP_ROWS, posts=posts))
+    recs = client.get("/recommendations/today", headers=AUTH).json()["recommendations"]
+    assert recs and all(r["history_id"] is not None and r["feedback"] is None for r in recs)
+    url, body, headers = posts[0]
+    assert url.endswith("/recommendation_history")
+    assert all(item["mother_id"] == USER_ID for item in body)
+    assert [item["rank"] for item in body] == list(range(1, len(body) + 1))
+    assert headers["Authorization"] == "Bearer test-token"  # the user's own token, so Row Level Security applies
+
+
+def test_today_reuses_todays_history_without_new_rows(client, monkeypatch):
+    posts = []
+    history = [{"history_id": 7, "recommendation_id": "1"}, {"history_id": 8, "recommendation_id": "2"}]
+    feedback = [{"history_id": 7, "helpful": 4, "tried": True}]
+    monkeypatch.setattr(
+        supabase_auth.httpx, "AsyncClient",
+        make_fake_client(rows=LOW_SLEEP_ROWS, history=history, feedback=feedback, posts=posts),
+    )
+    recs = client.get("/recommendations/today", headers=AUTH).json()["recommendations"]
+    assert posts == []
+    by_id = {r["recommendation_id"]: r for r in recs}
+    assert by_id["1"]["history_id"] == 7 and by_id["1"]["feedback"] == {"helpful": 4, "tried": True}
+    assert by_id["2"]["history_id"] == 8 and by_id["2"]["feedback"] is None
+
+
+def test_today_still_works_when_history_table_is_missing(client, monkeypatch):
+    monkeypatch.setattr(
+        supabase_auth.httpx, "AsyncClient", make_fake_client(rows=LOW_SLEEP_ROWS, history_table_missing=True)
+    )
+    response = client.get("/recommendations/today", headers=AUTH)
+    recs = response.json()["recommendations"]
+    assert response.status_code == 200 and recs and all(r["history_id"] is None for r in recs)
+
+
+def test_feedback_requires_token(client):
+    assert client.post("/feedback", json={"history_id": 7, "helpful": 5}).status_code == 401
+
+
+def test_feedback_is_saved_for_the_signed_in_mother(client, monkeypatch):
+    posts = []
+    monkeypatch.setattr(
+        supabase_auth.httpx, "AsyncClient", make_fake_client(history=[{"history_id": 7}], posts=posts)
+    )
+    response = client.post("/feedback", json={"history_id": 7, "helpful": 5, "tried": True}, headers=AUTH)
+    assert response.status_code == 200
+    url, body, headers = posts[0]
+    assert url.endswith("/recommendation_feedback")
+    assert body == {"history_id": 7, "mother_id": USER_ID, "helpful": 5, "tried": True}
+    assert "merge-duplicates" in headers["Prefer"]
+
+
+def test_feedback_for_another_mothers_recommendation_is_refused(client, monkeypatch):
+    posts = []
+    monkeypatch.setattr(supabase_auth.httpx, "AsyncClient", make_fake_client(history=[], posts=posts))
+    response = client.post("/feedback", json={"history_id": 999, "helpful": 1}, headers=AUTH)
+    assert response.status_code == 404 and posts == []
+
+
+@pytest.mark.parametrize("body", [{"history_id": 7}, {"history_id": 7, "helpful": 6}, {"history_id": 7, "helpful": 0}, {"helpful": 3}])
+def test_invalid_feedback_is_rejected(client, monkeypatch, body):
+    monkeypatch.setattr(supabase_auth.httpx, "AsyncClient", make_fake_client(history=[{"history_id": 7}]))
+    assert client.post("/feedback", json=body, headers=AUTH).status_code == 422

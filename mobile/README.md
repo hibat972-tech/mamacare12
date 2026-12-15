@@ -39,5 +39,6 @@ lib/
 
 - The profile answer options in `core/profile_options.dart` are provisional until the team and the supervisor approve them.
 - Suggestion texts come from the catalog (currently Arabic and draft) and are shown with a notice that they are experimental and not medical advice.
-- Not implemented yet: EPDS screening and the safety screen, recommendation feedback.
+- Each suggestion has star feedback and an "I tried it" switch (needs `supabase/migrations/004_recommendation_feedback.sql`; without it the controls are hidden).
+- Not implemented yet: EPDS screening and the safety screen.
 - Development uses fictional data only.

@@ -50,3 +50,85 @@ async def fetch_checkins(context, limit: int = 7) -> list[dict]:
     if response.status_code != 200:
         raise HTTPException(503, "Database unavailable")
     return response.json()
+
+
+# ---- recommendation history and feedback (tables from supabase/migrations/004_recommendation_feedback.sql) ----
+# These functions never raise when the tables are missing: the app then simply works without feedback.
+
+
+async def fetch_history(context, since_iso: str, before_iso: str | None = None) -> list[dict]:
+    """Recommendations already shown to the mother in a time window (newest first)."""
+    url, headers, uid = context
+    params = [
+        ("mother_id", f"eq.{uid}"),
+        ("select", "history_id,recommendation_id,shown_at"),
+        ("shown_at", f"gte.{since_iso}"),
+        ("order", "shown_at.desc"),
+    ]
+    if before_iso:
+        params.append(("shown_at", f"lt.{before_iso}"))
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{url}/rest/v1/recommendation_history", headers=headers, params=params)
+    except httpx.RequestError:
+        return []
+    return response.json() if response.status_code == 200 else []
+
+
+async def create_history(context, items: list[dict]) -> list[dict]:
+    """Record that these recommendations were shown. Returns the stored rows (with history_id)."""
+    url, headers, uid = context
+    if not items:
+        return []
+    body = [{**item, "mother_id": uid} for item in items]
+    post_headers = {**headers, "Prefer": "return=representation"}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.post(f"{url}/rest/v1/recommendation_history", headers=post_headers, json=body)
+    except httpx.RequestError:
+        return []
+    return response.json() if response.status_code in (200, 201) else []
+
+
+async def fetch_feedback(context, history_ids: list[int]) -> dict[int, dict]:
+    """Existing feedback of the mother for these history rows, keyed by history_id."""
+    url, headers, uid = context
+    if not history_ids:
+        return {}
+    ids = ",".join(str(i) for i in history_ids)
+    params = {"mother_id": f"eq.{uid}", "select": "history_id,helpful,tried", "history_id": f"in.({ids})"}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{url}/rest/v1/recommendation_feedback", headers=headers, params=params)
+    except httpx.RequestError:
+        return {}
+    if response.status_code != 200:
+        return {}
+    return {row["history_id"]: row for row in response.json()}
+
+
+async def history_belongs_to_user(context, history_id: int) -> bool:
+    url, headers, uid = context
+    params = {"mother_id": f"eq.{uid}", "history_id": f"eq.{history_id}", "select": "history_id"}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{url}/rest/v1/recommendation_history", headers=headers, params=params)
+    except httpx.RequestError:
+        raise HTTPException(503, "Database unavailable")
+    if response.status_code != 200:
+        raise HTTPException(503, "Database unavailable")
+    return len(response.json()) > 0
+
+
+async def save_feedback(context, history_id: int, fields: dict) -> None:
+    """Insert or update the mother's feedback for one shown recommendation (only the given fields change)."""
+    url, headers, uid = context
+    body = {"history_id": history_id, "mother_id": uid, **fields}
+    post_headers = {**headers, "Prefer": "resolution=merge-duplicates"}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.post(f"{url}/rest/v1/recommendation_feedback", headers=post_headers, json=body)
+    except httpx.RequestError:
+        raise HTTPException(503, "Database unavailable")
+    if response.status_code not in (200, 201, 204):
+        raise HTTPException(503, "Database unavailable")
