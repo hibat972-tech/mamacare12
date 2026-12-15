@@ -9,6 +9,7 @@ import '../../core/strings.dart';
 import '../../core/widgets.dart';
 import '../checkin/checkin_screen.dart';
 import '../onboarding/profile_screen.dart';
+import '../progress/progress_screen.dart';
 import '../suggestions/suggestions_screen.dart';
 
 /// Home page: a summary of the profile and the main actions.
@@ -110,6 +111,15 @@ class HomeScreen extends StatelessWidget {
                   color: const Color(0xFFFFF3C4),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const SuggestionsScreen()),
+                  ),
+                ),
+                ActionCard(
+                  icon: '📈',
+                  title: S.t('progress'),
+                  subtitle: S.t('progressCardSub'),
+                  color: const Color(0xFFDDF3E4),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const ProgressScreen()),
                   ),
                 ),
                 ActionCard(

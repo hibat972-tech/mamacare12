@@ -20,6 +20,18 @@ class CheckinService {
         .maybeSingle();
   }
 
+  /// The most recent check-ins, newest first.
+  Future<List<Map<String, dynamic>>> loadRecent({int limit = 7}) async {
+    final uid = _db.auth.currentUser!.id;
+    final rows = await _db
+        .from('daily_checkins')
+        .select('checkin_date,mood,energy,stress,loneliness,sleep_hours,pain')
+        .eq('mother_id', uid)
+        .order('checkin_date', ascending: false)
+        .limit(limit);
+    return List<Map<String, dynamic>>.from(rows);
+  }
+
   /// One check-in per day: saving again on the same day updates it.
   Future<void> saveToday(Map<String, dynamic> data) async {
     final uid = _db.auth.currentUser!.id;

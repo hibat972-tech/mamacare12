@@ -90,6 +90,7 @@ class S {
       'Experimental suggestions pending specialist review. They are not medical advice.'
     ],
     'arabicOnlyNote': ['', 'The suggestion texts are currently available in Arabic only.'],
+    'whyLabel': ['', 'Why (Arabic text):'],
     'whyPrefix': ['السبب: ', 'Why: '],
     'noCheckinYet': ['لا توجد تقييمات بعد. أجيبي عن التقييم اليومي لتظهر اقتراحاتك.', 'No check-ins yet. Do your daily check-in so your suggestions can appear.'],
     'noSuggestionsNow': [
@@ -103,6 +104,21 @@ class S {
     'errApiAuth': ['انتهت الجلسة. سجّلي الدخول من جديد.', 'Your session has expired. Please sign in again.'],
     'errApiServer': ['حدث خطأ في الخادم. حاولي لاحقًا.', 'The server returned an error. Please try again later.'],
     'suggestionsCardSub': ['من تقييماتك الأخيرة', 'From your recent check-ins'],
+    'progress': ['تقدّمك', 'Your progress'],
+    'progressSub': ['آخر 7 تقييمات مسجّلة.', 'Your last 7 recorded check-ins.'],
+    'progressCardSub': ['رسومات آخر 7 أيام', 'Charts of the last 7 days'],
+    'noProgress': [
+      'لا توجد تقييمات بعد. أجيبي عن التقييم اليومي لتظهر رسوماتك.',
+      'No check-ins yet. Do your daily check-in to see your charts.'
+    ],
+    'errProgress': ['تعذّر تحميل البيانات: ', 'Could not load the data: '],
+    'metricMood': ['المزاج (1-5)', 'Mood (1-5)'],
+    'metricEnergy': ['الطاقة (1-5)', 'Energy (1-5)'],
+    'metricStress': ['التوتر (1-5)', 'Stress (1-5)'],
+    'metricLonely': ['الوحدة (1-5)', 'Loneliness (1-5)'],
+    'metricSleep': ['النوم (ساعات)', 'Sleep (hours)'],
+    'avgPrefix': ['المتوسط: ', 'Average: '],
+    'daysRecorded': ['أيام مسجّلة', 'Days recorded'],
     'dailyCheckin': ['التقييم اليومي', 'Daily check-in'],
     'checkinIntro': [
       'كيف كان يومك؟ خذي لحظة للإجابة. لا توجد إجابات صحيحة أو خاطئة.',

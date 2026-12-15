@@ -52,6 +52,11 @@ class PageBackground extends StatelessWidget {
       _Blob(top: -70, left: -60, size: 240, color: Color(0x33FFF176)),
       _Blob(bottom: -80, right: -60, size: 260, color: Color(0x3380DEEA)),
     ]),
+    // 6: progress: mint and lavender
+    _Look([Color(0xFFE8F5E9), Color(0xFFEDE7F6)], [
+      _Blob(top: -60, right: -70, size: 240, color: Color(0x3381C784)),
+      _Blob(bottom: -80, left: -60, size: 260, color: Color(0x33B39DDB)),
+    ]),
   ];
 
   @override

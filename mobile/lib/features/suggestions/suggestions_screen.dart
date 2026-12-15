@@ -65,10 +65,25 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // The suggestion texts in the catalog are Arabic for now.
-          Text('${r['content_ar']}', style: Theme.of(context).textTheme.bodyLarge),
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              '${r['content_ar']}',
+              textDirection: TextDirection.rtl,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
           if (r['reason'] != null) ...[
             const SizedBox(height: 8),
-            Text('${S.t('whyPrefix')}${r['reason']}', style: Theme.of(context).textTheme.bodySmall),
+            if (!S.isAr) Text(S.t('whyLabel'), style: Theme.of(context).textTheme.bodySmall),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                S.isAr ? '${S.t('whyPrefix')}${r['reason']}' : '${r['reason']}',
+                textDirection: TextDirection.rtl,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           ],
         ],
       ),

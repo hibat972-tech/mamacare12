@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Small original illustrations, drawn in code, one for each kind of page.
-enum ArtKind { auth, profile, home, checkin, baby, tips }
+enum ArtKind { auth, profile, home, checkin, baby, tips, chart }
 
 class PageArt extends StatelessWidget {
   const PageArt(this.kind, {super.key, this.size = 100});
@@ -61,6 +61,8 @@ class _ArtPainter extends CustomPainter {
         _baby(canvas);
       case ArtKind.tips:
         _tips(canvas);
+      case ArtKind.chart:
+        _chart(canvas);
     }
   }
 
@@ -157,6 +159,25 @@ class _ArtPainter extends CustomPainter {
     c.drawCircle(const Offset(35, 70), 4.5, _fill(0x66F48FB1));
     c.drawCircle(const Offset(65, 70), 4.5, _fill(0x66F48FB1));
     c.drawArc(const Rect.fromLTWH(44, 68, 12, 9), 0.3, math.pi - 0.6, false, _stroke(0xFFC2185B, 1.6));
+  }
+
+  // Rising bars with a sparkle.
+  void _chart(Canvas c) {
+    c.drawCircle(const Offset(50, 50), 48, _fill(0xFFE8F5E9));
+    const bars = [
+      [26.0, 56.0, 0xFF81C784],
+      [41.0, 44.0, 0xFF4DB6AC],
+      [56.0, 34.0, 0xFF64B5F6],
+      [71.0, 22.0, 0xFF9575CD],
+    ];
+    for (final b in bars) {
+      c.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTRB(b[0].toDouble(), b[1].toDouble(), b[0].toDouble() + 11, 78), const Radius.circular(4)),
+        _fill(b[2].toInt()),
+      );
+    }
+    c.drawLine(const Offset(20, 80), const Offset(82, 80), _stroke(0xFF78909C, 2));
+    _star(c, 78, 16, 6, _fill(0xFFFFB300));
   }
 
   // A light bulb with rays.
