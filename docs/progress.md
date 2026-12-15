@@ -1,6 +1,6 @@
 # Progress Tracker
 
-**As of 12 December 2026.** Basis: terminal output (28 Nov), repository screenshot (29 Nov) the Drive export, and user-reported setup/terminal results on 12 Dec. Statuses reflect these records; the source code has not been independently audited.
+**As of 15 December 2026.** Basis: terminal output (28 Nov), repository screenshot (29 Nov) the Drive export, and user-reported setup/terminal results on 12 Dec. Statuses reflect these records; the source code has not been independently audited.
 
 ## Completed
 
@@ -21,7 +21,21 @@
 - [x] Supabase test-user password login returned HTTP 200 after correcting input.
 - [x] Authenticated FastAPI `/demo/summary` returned HTTP 200 with zero records and null averages, demonstrating the initial read path.
 - [x] Documentation update pushed to `dev` (commit `7756b36`, 13 files). This release is a local package, not pushed.
-- [ ] Confirm Flutter end-to-end status and actual database write/read results; no fresh terminal transcript for this step is included in this release.
+
+## Mobile application and integration milestones (14-15 Dec)
+
+Checked by running the code on the developer's own machine with a separate Supabase test project (`rafiqa-test`) and fictional accounts.
+
+- [x] Backend merged into one FastAPI application (`app.main`); 20 pytest tests pass.
+- [x] `backend/tests/check_rls_manual.py`: 7 of 7 checks pass (own data readable and writable; another account reads no rows and cannot modify or insert; out-of-range value rejected by the database; no token gives no access).
+- [x] Flutter (3.50.3) runs in Chrome; registration, sign-in and the account choice screen work.
+- [x] Mother profile saved to and read back from `mother_profiles`; consent fields added by `003_profile_consent.sql`.
+- [x] Daily check-in saved to `daily_checkins` (one per day, updated when saved again).
+- [x] `GET /recommendations/today` returns rule-based suggestions with reasons for the signed-in mother's own check-ins; the app displays them.
+- [x] Seven-day progress charts read from `daily_checkins`.
+- [x] Wireframes and a run guide added to `docs/`.
+
+Not verified: Docker build, the same checks on the team project `rafiqa-dev`, any claim about the team's own environment, and the draft migration `002` (not applied).
 
 ## Open Tasks
 
@@ -34,7 +48,8 @@
 
 **App**
 
-- [ ] Verify the latest Flutter code and each member's development setup.
+- [ ] Each member to run the app on Chrome with the run guide; provisional value lists of the profile form need team approval.
+- [ ] EPDS screens and the safety pathway (specialist input needed).
 
 **Research and governance**
 

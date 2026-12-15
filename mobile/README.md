@@ -1,26 +1,43 @@
 # Mobile app (Flutter)
 
-Create the Flutter project inside this folder:
+Arabic (right-to-left) and English. The user chooses the language on the first screen.
+
+## Run in Chrome
+
+Start the backend first (see the root README), then:
 
 ```bash
-cd rafiqa
-flutter create --org com.rafiqa --project-name rafiqa_app mobile
+cd mobile
+flutter pub get
+flutter run -d chrome --web-port 5000 \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_KEY=YOUR_PUBLISHABLE_KEY \
+  --dart-define=API_URL=http://127.0.0.1:8000
 ```
 
-Suggested structure under `mobile/lib/`:
+Use the publishable key only. Never put a secret key in the app. Flutter 3.50 or newer is required (`pubspec.yaml`).
+
+## Structure of `lib/`
 
 ```
 lib/
-├── main.dart
-├── core/            theme, routing, API client, localization (ar), secure storage
-├── features/
-│   ├── auth/
-│   ├── onboarding/  profile and consent
-│   ├── checkin/     daily check-in
-│   ├── progress/    trends dashboard
-│   ├── recommendations/
-│   └── screening/   EPDS and the safety screen (shown when `safety_mode` is true)
-└── shared/          reusable widgets
+├── main.dart            starts Supabase from --dart-define values
+├── app.dart             theme, language screen, authentication gate
+├── core/                config, translations (strings.dart), profile options, illustrations, shared widgets
+└── features/
+    ├── auth/            sign-in, registration, welcome-back choice
+    ├── onboarding/      mother profile form and service
+    ├── home/            home screen
+    ├── checkin/         daily check-in
+    ├── suggestions/     today's suggestions (calls FastAPI /recommendations/today)
+    └── progress/        seven-day charts
 ```
 
-Start against the stateless backend endpoint `POST /recommendations/preview` (no database needed), or against mock JSON, so the app and backend can be built in parallel.
+`lib/supabase_demo.dart` is the earlier integration demo; run it with `flutter run -t lib/supabase_demo.dart ...`.
+
+## Notes
+
+- The profile answer options in `core/profile_options.dart` are provisional until the team and the supervisor approve them.
+- Suggestion texts come from the catalog (currently Arabic and draft) and are shown with a notice that they are experimental and not medical advice.
+- Not implemented yet: EPDS screening and the safety screen, recommendation feedback.
+- Development uses fictional data only.

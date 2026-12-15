@@ -179,6 +179,7 @@ rafiqa/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
+│   │   ├── supabase_auth.py
 │   │   ├── supabase_demo.py
 │   │   ├── services/
 │   │   │   ├── analysis.py
@@ -195,14 +196,25 @@ rafiqa/
 │   ├── web/
 │   ├── lib/
 │   │   ├── main.dart
-│   │   └── supabase_demo.dart
+│   │   ├── app.dart
+│   │   ├── supabase_demo.dart
+│   │   ├── core/
+│   │   └── features/
+│   │       ├── auth/
+│   │       ├── onboarding/
+│   │       ├── checkin/
+│   │       ├── suggestions/
+│   │       ├── progress/
+│   │       └── home/
 │   ├── test/
 │   ├── pubspec.yaml
 │   └── pubspec.lock
 │
 ├── supabase/
 │   └── migrations/
-│       └── 001_demo.sql
+│       ├── 001_demo.sql
+│       ├── 002_recommendations_DRAFT.sql
+│       └── 003_profile_consent.sql
 │
 ├── ml/
 │   ├── generate_synthetic.py
@@ -237,7 +249,7 @@ rafiqa/
 └── README.md
 ```
 
-The Supabase migration directory contains the initial cloud database implementation. The original `db/schema.sql` and Docker configuration are retained as draft or optional local-development resources and are not the authoritative deployed database schema.
+The Supabase migration directory contains the cloud database implementation: `001_demo.sql` (profile and check-in tables with Row Level Security) and `003_profile_consent.sql` (consent fields) are applied; `002_recommendations_DRAFT.sql` (recommendation history, feedback, EPDS responses and safety events) is a **draft that has not been applied** and needs team and specialist review. The original `db/schema.sql` and Docker configuration are retained as draft or optional local-development resources and are not the authoritative deployed database schema.
 
 Local datasets, trained models, virtual environments, and secret configuration files must not be committed.
 
@@ -305,10 +317,11 @@ SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 Never commit the actual `.env` file or include privileged Supabase keys in client-side code.
 
-Apply the initial database migration using the Supabase SQL Editor:
+Apply the database migrations using the Supabase SQL Editor, in this order:
 
 ```text
 supabase/migrations/001_demo.sql
+supabase/migrations/003_profile_consent.sql
 ```
 
 The initial integration includes:
@@ -320,18 +333,12 @@ The initial integration includes:
 
 The complete production database schema remains under development.
 
-### Run the Existing Backend
+### Run the Backend
+
+The backend is a single FastAPI application. From the `backend` directory:
 
 ```bash
-uvicorn app.main:app --reload
-```
-
-### Run the Supabase Integration Demo
-
-Stop the previous server before starting the integration demo on the same port.
-
-```bash
-python -m uvicorn app.supabase_demo:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
 API documentation:
@@ -340,16 +347,23 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
-Available integration demo endpoints:
+Endpoints:
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/health` | Backend health check. |
-| GET | `/demo/summary` | Authenticated well-being summary. |
+| POST | `/recommendations/preview` | Stateless demo: check-ins are sent in the request body. |
+| POST | `/screening/epds` | EPDS safety rule check (cut-off not set; specialist input required). |
+| GET | `/demo/summary` | Seven-day means of the signed-in mother's check-ins (Supabase token required). |
+| GET | `/recommendations/today` | Rule-based suggestions from the signed-in mother's stored check-ins (Supabase token required). |
 
-The summary endpoint requires a valid Supabase access token.
+Token-protected endpoints verify the user's Supabase access token and query the database with that token, so Row Level Security applies. `app.supabase_demo` is kept only for backward compatibility and re-exports `app.main`.
 
-The existing backend and Supabase integration demo are currently separate entry points and will be consolidated during development.
+Run the backend tests:
+
+```bash
+python -m pytest
+```
 
 ### Flutter Setup
 
@@ -361,19 +375,20 @@ flutter doctor
 flutter pub get
 ```
 
-Configure the required Supabase project URL, publishable key, and backend URL according to the mobile integration configuration.
-
-Run the application using Chrome for local development:
+The app reads its settings from `--dart-define` values (nothing secret is stored in the code). Use the **publishable** key only. Run the application in Chrome for local development, with the backend running on port 8000:
 
 ```bash
-flutter run -d chrome --web-port 3000
+flutter run -d chrome --web-port 5000 \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_KEY=YOUR_PUBLISHABLE_KEY \
+  --dart-define=API_URL=http://127.0.0.1:8000
 ```
 
-The FastAPI integration demo currently permits the local Flutter web origin:
+The backend allows Flutter web running on any local port (`localhost` or `127.0.0.1`). Deployed origins must be added explicitly before release. A step-by-step guide with screenshots is in `docs/Run_on_Chrome_Guide.pdf`.
 
-```text
-http://localhost:3000
-```
+Implemented screens (Arabic and English): language choice, registration and sign-in, mother profile, home, daily check-in, today's suggestions and a seven-day progress view. Wireframes are in `docs/MamaCare_Wireframes.pdf`. The answer options of the profile form are provisional.
+
+The profile form needs `supabase/migrations/003_profile_consent.sql` to be applied once in the development project.
 
 For physical mobile devices, configure a reachable backend address instead of localhost.
 
@@ -431,47 +446,35 @@ Detailed research and technical documentation is available in the [docs director
 
 ## 11. Current Project Status
 
-**Development stage: Research, Infrastructure, and Initial Integration**
+**Development stage: Infrastructure and first working version of the mobile application**
 
-Last updated: December 12, 2026.
+Last updated: December 15, 2026.
 
 ### Completed
 
-- [x] Initial project structure.
-- [x] GitHub repository and branching workflow.
-- [x] Initial literature review and research organization.
-- [x] Research and technical documentation structure.
-- [x] Initial input/output specification.
-- [x] Initial data dictionary.
-- [x] Proposed recommendation system architecture.
-- [x] Initial FastAPI backend and tests.
-- [x] Supabase cloud project setup.
-- [x] Initial PostgreSQL tables.
-- [x] Initial RLS configuration.
-- [x] Supabase Authentication integration test.
-- [x] Successful authenticated FastAPI database read.
-- [x] Flutter project initialization.
-- [x] Flutter integration demo implementation.
-- [x] Documentation update for Supabase architecture.
+- [x] Initial project structure, GitHub repository and branching workflow.
+- [x] Literature review, research organization and technical documentation.
+- [x] Input/output specification and data dictionary (draft).
+- [x] FastAPI backend consolidated into one application, with 20 automated tests.
+- [x] Supabase project, `mother_profiles` and `daily_checkins` tables, Row Level Security.
+- [x] Backend token verification and user-scoped database reads.
+- [x] Cross-user isolation checked on a separate test project (7 of 7 checks passed with two fictional accounts).
+- [x] Flutter application: registration and sign-in, mother profile, daily check-in, today's suggestions (from the FastAPI rule-based engine) and a seven-day progress view; Arabic and English; tested in Chrome.
+- [x] Application wireframes and run guide (`docs/`).
 
 ### In Progress
 
-- [ ] Complete Flutter end-to-end integration testing.
-- [ ] Finalize data contracts and database design.
-- [ ] Integrate the existing backend with Supabase.
-- [ ] Test authenticated database writes.
-- [ ] Verify cross-user data isolation.
-- [ ] Review the recommendation catalog and research evidence.
-- [ ] Develop the daily check-in interface.
-- [ ] Develop the well-being dashboard.
+- [ ] Repeat the isolation checks on the team project (`rafiqa-dev`).
+- [ ] Agree the final value lists of the profile form and the data contracts.
+- [ ] Review the recommendation catalog (currently draft) and the safety thresholds with a specialist.
+- [ ] Review the draft migration `002_recommendations_DRAFT.sql` with the team.
+- [ ] Verify the Docker setup (not tested).
 
 ### Planned
 
-- [ ] Specialist review of recommendations and safety thresholds.
-- [ ] EPDS screening integration and safety validation.
-- [ ] Complete hybrid recommendation engine.
-- [ ] Machine learning ranking and evaluation.
-- [ ] Recommendation feedback collection.
+- [ ] EPDS screening screens and safety pathway (after specialist review).
+- [ ] Recommendation feedback collection and history.
+- [ ] Complete hybrid recommendation engine and ranking evaluation.
 - [ ] Ethical approval and consent procedures.
 - [ ] Real participant evaluation, subject to approval.
 - [ ] System deployment.
