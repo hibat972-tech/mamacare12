@@ -38,7 +38,7 @@ async def fetch_checkins(context, limit: int = 7) -> list[dict]:
     url, headers, uid = context
     params = {
         "mother_id": f"eq.{uid}",
-        "select": "checkin_date,mood,energy,sleep_hours,stress,loneliness",
+        "select": "checkin_date,mood,energy,sleep_hours,stress,loneliness,pain",
         "order": "checkin_date.desc",
         "limit": limit,
     }
@@ -50,6 +50,23 @@ async def fetch_checkins(context, limit: int = 7) -> list[dict]:
     if response.status_code != 200:
         raise HTTPException(503, "Database unavailable")
     return response.json()
+
+
+async def fetch_profile(context) -> dict:
+    """Fetch only the profile of the authenticated user, with the user's token."""
+    url, headers, uid = context
+    params = {"mother_id": f"eq.{uid}",
+              "select": "delivery_date,delivery_type,first_child,feeding_type,support_level,support_topics,consent_version",
+              "limit": 1}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{url}/rest/v1/mother_profiles", headers=headers, params=params)
+    except httpx.RequestError:
+        raise HTTPException(503, "Profile unavailable")
+    if response.status_code != 200:
+        raise HTTPException(503, "Profile unavailable")
+    rows = response.json()
+    return rows[0] if rows else {}
 
 
 # ---- recommendation history and feedback (tables from supabase/migrations/004_recommendation_feedback.sql) ----

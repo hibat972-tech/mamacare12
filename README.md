@@ -556,3 +556,7 @@ All medical recommendations, screening thresholds, and safety procedures require
 
 Birzeit University — Computer Engineering Department  
 Graduation Project | 2026/2027
+
+## Experimental hybrid ranking (feature branch)
+
+See [ML hybrid guide](docs/ML_HYBRID_GUIDE.md) for fictional-data training, optional FastAPI integration, validation metrics, safety limitations and the opt-in configuration. The original rule-based prototype remains the default.

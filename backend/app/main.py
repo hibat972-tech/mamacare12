@@ -11,12 +11,13 @@ try:  # optional: load backend/.env in development
 except ImportError:  # pragma: no cover
     pass
 
-from app.services import analysis, rules, safety
+from app.services import analysis, context_features, hybrid, rules, safety
 from app.supabase_auth import (
     create_history,
     fetch_checkins,
     fetch_feedback,
     fetch_history,
+    fetch_profile,
     history_belongs_to_user,
     save_feedback,
     verified_context,
@@ -101,6 +102,8 @@ async def recommendations_today(context=Depends(verified_context)):
     and recently shown items can be ranked lower. If the history table is not available, the recommendations are
     still returned, without a history_id.
     """
+    if hybrid.enabled() and not hybrid.research_only_enabled():
+        raise HTTPException(503, "Hybrid mode requires FICTIONAL_DATA_ONLY=true")
     rows = await fetch_checkins(context, limit=7)
     if not rows:
         return {"summary": {}, "recommendations": []}
@@ -111,7 +114,18 @@ async def recommendations_today(context=Depends(verified_context)):
     earlier = await fetch_history(context, (day_start - timedelta(days=3)).isoformat(), day_start.isoformat())
     recently_shown = {h["recommendation_id"] for h in earlier}
 
-    recs = rules.recommend(summary, rules.load_catalog(), recently_shown)
+    catalog = rules.load_catalog()
+    if hybrid.enabled():
+        profile = await fetch_profile(context)
+        if profile.get("consent_version") != "dev-0":
+            raise HTTPException(403, "A fictional demo profile with dev-0 consent is required")
+        past_feedback = await fetch_feedback(context, [h["history_id"] for h in earlier])
+        prior_ratings = context_features.prior_feedback_by_item(earlier, past_feedback)
+        ctx = context_features.context(profile, list(reversed(rows)), day_start.date(),
+                                       prior_ratings, recently_shown)
+        recs = hybrid.rank(ctx, catalog)
+    else:
+        recs = rules.recommend(summary, catalog, recently_shown)
 
     new_items = [
         {

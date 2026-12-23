@@ -1,25 +1,25 @@
-recommendation_id,category,content_ar,status
-1,rest,خصصي ١٥ دقيقة للراحة أثناء نوم الطفل حتى لو لم تنامي,draft
-2,rest,أجّلي مهمة غير ضرورية اليوم واختاري مهمة واحدة فقط,draft
-3,social,اطلبي من شخص قريب أن يتولى مهمة واحدة اليوم,draft
-4,social,تواصلي مع شخص تثقين به لمدة عشر دقائق,draft
-5,emotional,جرّبي تمرين تنفس هادئ لمدة ثلاث دقائق,draft
-6,emotional,اكتبي جملة واحدة عن شعورك اليوم,draft
-7,educational,اقرئي معلومة قصيرة موثوقة عن نوم المولود,draft
-8,educational,تعرّفي على متى يُنصح بالتواصل مع الطبيبة بعد الولادة,draft
-9,rest,اشربي كوب ماء واجلسي بهدوء دقيقتين قبل المهمة التالية,draft
-10,rest,إذا غفا الطفل فاستلقي قليلًا بدل إنجاز أعمال المنزل,draft
-11,rest,خفّفي الإضاءة والأصوات في غرفتك لمدة ربع ساعة,draft
-12,rest,جهّزي وجبة بسيطة وسهلة اليوم لتوفير جهدك,draft
-13,social,أرسلي رسالة قصيرة لصديقة أو قريبة تسألين فيها عن حالها,draft
-14,social,شاركي شخصًا مقرّبًا بما يتعبك اليوم ولو بجملة واحدة,draft
-15,social,اخرجي مع الطفل في نزهة قصيرة إن كان ذلك مناسبًا لك,draft
-16,social,اسألي شخصًا قريبًا إن كان يستطيع البقاء مع الطفل نصف ساعة,draft
-17,emotional,خذي خمسة أنفاس بطيئة: شهيق أربع ثوانٍ وزفير ست ثوانٍ,draft
-18,emotional,اذكري شيئًا واحدًا أنجزتِه اليوم مهما كان صغيرًا,draft
-19,emotional,استمعي إلى مقطع هادئ تحبينه لبضع دقائق,draft
-20,emotional,تذكّري أن التعب بعد الولادة أمر يمرّ به كثيرات وأنك لست وحدك,draft
-21,educational,تعرّفي على علامات الجوع والشبع عند الطفل,draft
-22,educational,اقرئي معلومة قصيرة موثوقة عن التعافي الجسدي بعد الولادة,draft
-23,educational,دوّني أسئلتك لتطرحيها في موعدك القادم مع الطبيبة,draft
-24,educational,تعرّفي على طرق بسيطة لتهدئة الطفل عند البكاء,draft
+recommendation_id,category,content_ar,status,duration_minutes,requires_support,tags,eligibility
+1,rest,خصصي ١٥ دقيقة للراحة أثناء نوم الطفل حتى لو لم تنامي,draft,15,false,sleep,demo_candidate
+2,rest,أجّلي مهمة غير ضرورية اليوم واختاري مهمة واحدة فقط,draft,10,false,sleep|physical_recovery,demo_candidate
+3,social,اطلبي من شخص قريب أن يتولى مهمة واحدة اليوم,draft,5,true,loneliness|stress,demo_candidate
+4,social,تواصلي مع شخص تثقين به لمدة عشر دقائق,draft,10,false,loneliness,demo_candidate
+5,emotional,جرّبي تمرين تنفس هادئ لمدة ثلاث دقائق,draft,3,false,stress,demo_candidate
+6,emotional,اكتبي جملة واحدة عن شعورك اليوم,draft,2,false,stress,demo_candidate
+7,educational,اقرئي معلومة قصيرة موثوقة عن نوم المولود,draft,5,false,baby_care|sleep,demo_candidate
+8,educational,تعرّفي على متى يُنصح بالتواصل مع الطبيبة بعد الولادة,draft,5,false,physical_recovery,demo_candidate
+9,rest,اشربي كوب ماء واجلسي بهدوء دقيقتين قبل المهمة التالية,draft,2,false,sleep,demo_candidate
+10,rest,إذا غفا الطفل فاستلقي قليلًا بدل إنجاز أعمال المنزل,draft,15,false,sleep,demo_candidate
+11,rest,خفّفي الإضاءة والأصوات في غرفتك لمدة ربع ساعة,draft,15,false,sleep,demo_candidate
+12,rest,جهّزي وجبة بسيطة وسهلة اليوم لتوفير جهدك,draft,15,false,physical_recovery|sleep,demo_candidate
+13,social,أرسلي رسالة قصيرة لصديقة أو قريبة تسألين فيها عن حالها,draft,5,false,loneliness,demo_candidate
+14,social,شاركي شخصًا مقرّبًا بما يتعبك اليوم ولو بجملة واحدة,draft,5,false,loneliness|stress,demo_candidate
+15,social,اخرجي مع الطفل في نزهة قصيرة إن كان ذلك مناسبًا لك,draft,15,false,loneliness|baby_care,needs_review
+16,social,اسألي شخصًا قريبًا إن كان يستطيع البقاء مع الطفل نصف ساعة,draft,30,true,loneliness|sleep,demo_candidate
+17,emotional,خذي خمسة أنفاس بطيئة: شهيق أربع ثوانٍ وزفير ست ثوانٍ,draft,2,false,stress,demo_candidate
+18,emotional,اذكري شيئًا واحدًا أنجزتِه اليوم مهما كان صغيرًا,draft,2,false,stress,demo_candidate
+19,emotional,استمعي إلى مقطع هادئ تحبينه لبضع دقائق,draft,5,false,stress,demo_candidate
+20,emotional,تذكّري أن التعب بعد الولادة أمر يمرّ به كثيرات وأنك لست وحدك,draft,1,false,stress|loneliness,demo_candidate
+21,educational,تعرّفي على علامات الجوع والشبع عند الطفل,draft,5,false,baby_care|feeding,demo_candidate
+22,educational,اقرئي معلومة قصيرة موثوقة عن التعافي الجسدي بعد الولادة,draft,5,false,physical_recovery,demo_candidate
+23,educational,دوّني أسئلتك لتطرحيها في موعدك القادم مع الطبيبة,draft,5,false,physical_recovery,demo_candidate
+24,educational,تعرّفي على طرق بسيطة لتهدئة الطفل عند البكاء,draft,5,false,baby_care,demo_candidate

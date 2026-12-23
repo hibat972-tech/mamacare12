@@ -1,72 +1,101 @@
-"""Train and evaluate recommendation rankers against the rule-based Baseline.
-
-Target: helpful (1/0). Split BY MOTHER so no mother appears in both train and test.
-Metrics: Precision@3 and NDCG@3 per (mother, day) group, averaged.
-"""
+"""Evaluate fictional ranking data with disjoint mother-level train/validation/test splits."""
+import hashlib
+import json
+import sys
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.compose import ColumnTransformer
+import sklearn
 from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import ndcg_score
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import StandardScaler
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "backend"))
+from app.services import context_features as cf, hybrid, rules
+
 DATA = HERE / "data" / "synthetic_interactions.csv"
-MODEL_OUT = HERE / "models" / "ranker.joblib"
-NUMERIC = ["sleep_mean_3d", "low_sleep_days_5d", "energy", "loneliness", "stress"]
-CATEGORICAL = ["category"]
+OUT = HERE / "models" / "ranker.joblib"
+EXCLUDE = {"research_mother_id", "day", "rule_score", "helpful_label"}
+CATEGORICAL = ["recommendation_id", "category", "delivery_type", "feeding_type", "support_level", "first_child"]
 
 
-def evaluate(df: pd.DataFrame, score_col: str, k: int = 3) -> dict:
-    p_at_k, ndcgs = [], []
-    for _, g in df.groupby(["mother_id", "day"]):
-        if g["helpful"].sum() == 0:
-            continue  # NDCG is undefined without any relevant item
-        top = g.sort_values(score_col, ascending=False).head(k)
-        p_at_k.append(top["helpful"].mean())
-        ndcgs.append(ndcg_score([g["helpful"].values], [g[score_col].values], k=k))
-    return {"precision@3": round(float(np.mean(p_at_k)), 3), "ndcg@3": round(float(np.mean(ndcgs)), 3)}
+def evaluate(df, score_col, k=3):
+    precisions, ndcgs = [], []
+    for _, group in df.groupby(["research_mother_id", "day"], sort=False):
+        n = min(k, len(group))
+        ranked = group.sort_values([score_col, "item_order"], ascending=[False, True]).head(n)
+        actual = ranked["helpful_label"].to_numpy()
+        ideal = np.sort(group["helpful_label"].to_numpy())[::-1][:n]
+        discount = 1 / np.log2(np.arange(2, n + 2))
+        idcg = float(np.dot(ideal, discount))
+        precisions.append(float(actual.mean()))
+        ndcgs.append(float(np.dot(actual, discount) / idcg) if idcg else 0.0)
+    return {"precision@3": round(float(np.mean(precisions)), 4),
+            "ndcg@3": round(float(np.mean(ndcgs)), 4), "groups": len(precisions)}
 
 
-def build(model):
-    pre = ColumnTransformer([("num", StandardScaler(), NUMERIC), ("cat", OneHotEncoder(), CATEGORICAL)])
-    return make_pipeline(pre, model)
+def records(df):
+    return df.drop(columns=list(EXCLUDE | {"item_order"}), errors="ignore").to_dict("records")
+
+
+def split(df):
+    a, b = next(GroupShuffleSplit(n_splits=1, test_size=0.4, random_state=42).split(
+        df, groups=df["research_mother_id"]))
+    train, rest = df.iloc[a].copy(), df.iloc[b].copy()
+    v, t = next(GroupShuffleSplit(n_splits=1, test_size=0.5, random_state=43).split(
+        rest, groups=rest["research_mother_id"]))
+    return train, rest.iloc[v].copy(), rest.iloc[t].copy()
 
 
 def main():
-    df = pd.read_csv(DATA)
-    train_idx, test_idx = next(GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=0).split(df, groups=df["mother_id"]))
-    train, test = df.iloc[train_idx].copy(), df.iloc[test_idx].copy()
-
-    # Baseline: rule score, with a random tie-break so ties are not ordered by catalog position
-    rng = np.random.default_rng(0)
-    test["baseline"] = test["rule_score"] + rng.random(len(test)) * 1e-3
-    results = {"rule-based baseline": evaluate(test, "baseline")}
-
+    meta = json.loads(DATA.with_suffix(".json").read_text(encoding="utf-8"))
+    catalog = rules.load_catalog()
+    if (meta.get("synthetic_only") is not True or meta.get("feature_version") != cf.FEATURE_VERSION
+            or meta.get("catalog_sha256") != hybrid.catalog_digest(catalog)):
+        raise ValueError("Regenerate fictional data for this version first")
+    df = pd.read_csv(DATA, dtype={c: str for c in CATEGORICAL})
+    if len(df) != meta["rows"] or not set(df["helpful_label"].unique()) <= {0, 1}:
+        raise ValueError("Invalid synthetic file")
+    df["item_order"] = df["recommendation_id"].astype(int)
+    train, val, test = split(df)
+    groups = [set(x["research_mother_id"]) for x in (train, val, test)]
+    assert not (groups[0] & groups[1] or groups[0] & groups[2] or groups[1] & groups[2])
+    X_train, y_train = records(train), train["helpful_label"]
     models = {
-        "logistic regression": LogisticRegression(max_iter=1000),
-        "gradient boosting": GradientBoostingClassifier(random_state=0),
+        "logistic_regression": make_pipeline(DictVectorizer(sparse=False), StandardScaler(), LogisticRegression(max_iter=1000, random_state=42)),
+        "gradient_boosting": make_pipeline(DictVectorizer(sparse=False), GradientBoostingClassifier(n_estimators=100, max_depth=3, random_state=42)),
     }
-    best_name, best_model, best_ndcg = None, None, -1.0
+    validation = {"filtered_rules": evaluate(val, "rule_score")}
+    test_results = {"filtered_rules": evaluate(test, "rule_score")}
+    best = "filtered_rules"
     for name, model in models.items():
-        pipe = build(model).fit(train[NUMERIC + CATEGORICAL], train["helpful"])
-        test[name] = pipe.predict_proba(test[NUMERIC + CATEGORICAL])[:, 1]
-        results[name] = evaluate(test, name)
-        if results[name]["ndcg@3"] > best_ndcg:
-            best_name, best_model, best_ndcg = name, pipe, results[name]["ndcg@3"]
-
-    print("Results on held-out mothers (SYNTHETIC data):")
-    for name, r in results.items():
-        print(f"  {name:22s} {r}")
-    MODEL_OUT.parent.mkdir(exist_ok=True)
-    joblib.dump(best_model, MODEL_OUT)
-    print(f"Saved best model ({best_name}) to {MODEL_OUT}")
+        model.fit(X_train, y_train)
+        for dataset, results in ((val, validation), (test, test_results)):
+            dataset["ml_score"] = model.predict_proba(records(dataset))[:, 1] - 0.15 * dataset["recently_shown"]
+            results[name] = evaluate(dataset, "ml_score")
+        if validation[name]["ndcg@3"] > validation[best]["ndcg@3"]:
+            best = name
+    report = {"synthetic_only": True, "feature_version": cf.FEATURE_VERSION,
+              "catalog_sha256": hybrid.catalog_digest(catalog), "sklearn_version": sklearn.__version__,
+              "selected_model": best, "selection": "highest validation NDCG@3; strict improvement over filtered rules",
+              "split_mothers": dict(zip(("train", "validation", "test"), map(len, groups))),
+              "dataset": meta, "validation": validation, "test": test_results}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    if best != "filtered_rules":
+        joblib.dump(models[best], OUT)
+        report["model_sha256"] = hashlib.sha256(OUT.read_bytes()).hexdigest()
+    else:
+        # Invalidate any old model through the manifest, without deleting user files.
+        report["model_sha256"] = None
+    OUT.with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    print("Ranking experiment only; selected by validation, not the final test.")
 
 
 if __name__ == "__main__":

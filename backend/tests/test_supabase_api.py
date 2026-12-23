@@ -60,7 +60,8 @@ def make_fake_client(auth_status=200, rows=None, raise_error=False, calls=None, 
 def env(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "test-publishable-key")
-
+    monkeypatch.setenv("RECOMMENDER_MODE", "rules")
+    monkeypatch.setenv("FICTIONAL_DATA_ONLY", "false")
 
 @pytest.fixture
 def client():

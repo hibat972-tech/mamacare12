@@ -22,3 +22,6 @@ mobile/.dart_tool/
 .vscode/
 .DS_Store
 
+
+ml/data/synthetic_interactions.json
+ml/models/ranker.json
