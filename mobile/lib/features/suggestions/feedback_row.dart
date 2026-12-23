@@ -6,11 +6,12 @@ import 'suggestions_service.dart';
 /// "Was this helpful?": one to five stars and an "I tried it" switch for one suggestion.
 /// Every tap is saved at once, so the mother can change her answer later.
 class FeedbackRow extends StatefulWidget {
-  const FeedbackRow({super.key, required this.historyId, this.initialHelpful, this.initialTried});
+  const FeedbackRow({super.key, required this.historyId, this.initialHelpful, this.initialTried, this.isInformational = false});
 
   final int historyId;
   final int? initialHelpful;
   final bool? initialTried;
+  final bool isInformational;
 
   @override
   State<FeedbackRow> createState() => _FeedbackRowState();
@@ -50,7 +51,7 @@ class _FeedbackRowState extends State<FeedbackRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Divider(height: 24),
-        Text(S.t('feedbackQuestion'), style: Theme.of(context).textTheme.bodySmall),
+        Text(S.t(widget.isInformational ? 'informationFeedbackQuestion' : 'feedbackQuestion'), style: Theme.of(context).textTheme.bodySmall),
         Row(
           children: [
             for (var i = 1; i <= 5; i++)
@@ -65,7 +66,7 @@ class _FeedbackRowState extends State<FeedbackRow> {
           ],
         ),
         FilterChip(
-          label: Text(S.t('triedIt')),
+          label: Text(S.t(widget.isInformational ? 'readIt' : 'triedIt')),
           selected: _tried,
           onSelected: _busy ? null : (on) => _send(tried: on),
         ),

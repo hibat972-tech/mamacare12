@@ -75,8 +75,7 @@ def rank(ctx, catalog, *, safety_blocked=False, loaded=None, k=3):
     for i, (item, reason, rule_score) in enumerate(eligible):
         recent = item["recommendation_id"] in ctx["recently_shown"]
         score = rule_score if scores is None else scores[i] - 0.15 * int(recent)
-        recs.append({"recommendation_id": item["recommendation_id"], "category": item["category"],
-                     "content_ar": item["content_ar"], "reason": reason,
+        recs.append({**rules.presentation_fields(item), "reason": reason,
                      "score": round(score, 6),
                      "engine_version": "filtered-rules-demo-v1" if scores is None else
                      "hybrid-demo-v1-" + manifest["selected_model"]})

@@ -8,7 +8,7 @@ import '../checkin/checkin_screen.dart';
 import 'feedback_row.dart';
 import 'suggestions_service.dart';
 
-/// Today's suggestions, produced by the rule-based engine from the mother's own check-ins.
+/// Today's suggestions, ranked by the configured demo engine.
 class SuggestionsScreen extends StatefulWidget {
   const SuggestionsScreen({super.key});
 
@@ -59,13 +59,27 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
   Widget _recommendationCard(Map<String, dynamic> r) {
     final category = '${r['category']}';
     final name = _categoryNames[category];
+    final titleAr = (r['title_ar'] as String?)?.trim() ?? '';
+    final informational = r['recommendation_type'] == 'informational' ||
+        (r['recommendation_type'] == null && category == 'educational');
     return SectionCard(
       icon: _icons[category] ?? '💡',
       title: name == null ? category : S.pick(name),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The suggestion texts in the catalog are Arabic for now.
+          // Arabic catalogue content. Evidence/source fields are intentionally not shown.
+          if (titleAr.isNotEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                titleAr,
+                textDirection: TextDirection.rtl,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
             child: Text(
@@ -88,6 +102,8 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
           ],
           if (r['history_id'] != null)
             FeedbackRow(
+              key: ValueKey(r['history_id']),
+              isInformational: informational,
               historyId: (r['history_id'] as num).toInt(),
               initialHelpful: ((r['feedback'] as Map?)?['helpful'] as num?)?.toInt(),
               initialTried: (r['feedback'] as Map?)?['tried'] as bool?,

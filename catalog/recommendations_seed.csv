@@ -1,25 +1,25 @@
-recommendation_id,category,content_ar,status,duration_minutes,requires_support,tags,eligibility
-1,rest,خصصي ١٥ دقيقة للراحة أثناء نوم الطفل حتى لو لم تنامي,draft,15,false,sleep,demo_candidate
-2,rest,أجّلي مهمة غير ضرورية اليوم واختاري مهمة واحدة فقط,draft,10,false,sleep|physical_recovery,demo_candidate
-3,social,اطلبي من شخص قريب أن يتولى مهمة واحدة اليوم,draft,5,true,loneliness|stress,demo_candidate
-4,social,تواصلي مع شخص تثقين به لمدة عشر دقائق,draft,10,false,loneliness,demo_candidate
-5,emotional,جرّبي تمرين تنفس هادئ لمدة ثلاث دقائق,draft,3,false,stress,demo_candidate
-6,emotional,اكتبي جملة واحدة عن شعورك اليوم,draft,2,false,stress,demo_candidate
-7,educational,اقرئي معلومة قصيرة موثوقة عن نوم المولود,draft,5,false,baby_care|sleep,demo_candidate
-8,educational,تعرّفي على متى يُنصح بالتواصل مع الطبيبة بعد الولادة,draft,5,false,physical_recovery,demo_candidate
-9,rest,اشربي كوب ماء واجلسي بهدوء دقيقتين قبل المهمة التالية,draft,2,false,sleep,demo_candidate
-10,rest,إذا غفا الطفل فاستلقي قليلًا بدل إنجاز أعمال المنزل,draft,15,false,sleep,demo_candidate
-11,rest,خفّفي الإضاءة والأصوات في غرفتك لمدة ربع ساعة,draft,15,false,sleep,demo_candidate
-12,rest,جهّزي وجبة بسيطة وسهلة اليوم لتوفير جهدك,draft,15,false,physical_recovery|sleep,demo_candidate
-13,social,أرسلي رسالة قصيرة لصديقة أو قريبة تسألين فيها عن حالها,draft,5,false,loneliness,demo_candidate
-14,social,شاركي شخصًا مقرّبًا بما يتعبك اليوم ولو بجملة واحدة,draft,5,false,loneliness|stress,demo_candidate
-15,social,اخرجي مع الطفل في نزهة قصيرة إن كان ذلك مناسبًا لك,draft,15,false,loneliness|baby_care,needs_review
-16,social,اسألي شخصًا قريبًا إن كان يستطيع البقاء مع الطفل نصف ساعة,draft,30,true,loneliness|sleep,demo_candidate
-17,emotional,خذي خمسة أنفاس بطيئة: شهيق أربع ثوانٍ وزفير ست ثوانٍ,draft,2,false,stress,demo_candidate
-18,emotional,اذكري شيئًا واحدًا أنجزتِه اليوم مهما كان صغيرًا,draft,2,false,stress,demo_candidate
-19,emotional,استمعي إلى مقطع هادئ تحبينه لبضع دقائق,draft,5,false,stress,demo_candidate
-20,emotional,تذكّري أن التعب بعد الولادة أمر يمرّ به كثيرات وأنك لست وحدك,draft,1,false,stress|loneliness,demo_candidate
-21,educational,تعرّفي على علامات الجوع والشبع عند الطفل,draft,5,false,baby_care|feeding,demo_candidate
-22,educational,اقرئي معلومة قصيرة موثوقة عن التعافي الجسدي بعد الولادة,draft,5,false,physical_recovery,demo_candidate
-23,educational,دوّني أسئلتك لتطرحيها في موعدك القادم مع الطبيبة,draft,5,false,physical_recovery,demo_candidate
-24,educational,تعرّفي على طرق بسيطة لتهدئة الطفل عند البكاء,draft,5,false,baby_care,demo_candidate
+recommendation_id,category,content_ar,status,duration_minutes,requires_support,tags,eligibility,title_ar,recommendation_type,source_name,source_url,content_version
+1,rest,عندما يكون طفلك نائمًا بأمان، اختاري 15 دقيقة للراحة بدل ترتيب المنزل. اجلسي أو استلقي بالطريقة التي تريحك، حتى لو لم تستطيعي النوم.,draft,15,false,sleep,demo_candidate,فسحة قصيرة للراحة,actionable,,,content-v2
+2,rest,اكتبي أهم مهمة تحتاجين لإنجازها اليوم، واختاري مهمة أخرى يمكن تأجيلها. لا يلزمك إنهاء كل أعمال المنزل في يوم واحد.,draft,10,false,sleep|physical_recovery,demo_candidate,مهمة واحدة تكفي,actionable,,,content-v2
+3,social,إذا كان لديك شخص موثوق متاح للمساعدة، اطلبي منه مهمة واضحة اليوم، مثل ترتيب المطبخ أو تجهيز وجبة، بدل طلب عام للمساعدة.,draft,5,true,loneliness|stress,demo_candidate,اطلبي مساعدة محددة,actionable,,,content-v2
+4,social,اختاري شخصًا ترتاحين للحديث معه، وأرسلي له رسالة أو اتصلي به لعشر دقائق إذا كان الوقت مناسبًا لكما.,draft,10,false,loneliness,demo_candidate,وقت للتواصل,actionable,,,content-v2
+5,emotional,اجلسي بوضع مريح واتركي تنفّسك يسير ببطء وبشكل طبيعي لبضع دقائق، دون حبس النفس أو إجباره. توقفي إذا شعرتِ بعدم ارتياح.,draft,3,false,stress,demo_candidate,لحظة تنفّس هادئة,actionable,,,content-v2
+6,emotional,اكتبي جملة تبدأ بـ «أشعر اليوم بـ...» ثم جملة قصيرة عن الشيء الذي تحتاجينه. يمكنك الاحتفاظ بها لنفسك أو مشاركتها مع شخص تثقين به.,draft,2,false,stress,demo_candidate,عبّري عن شعورك,actionable,,,content-v2
+7,educational,ضعي طفلك الرضيع على ظهره عند كل نوم، على مرتبة ثابتة ومسطّحة في سريره مع ملاءة مشدودة. أبقي الوسائد والأغطية الرخوة والألعاب الطرية خارج مساحة نومه.,draft,5,false,baby_care|sleep,demo_candidate,نوم آمن لطفلك,informational,CDC – Providing Care for Babies to Sleep Safely,https://www.cdc.gov/sudden-infant-death/sleep-safely/,content-v2
+8,educational,بعد الولادة قد تحتاج بعض الأعراض إلى رعاية طبية فورية، مثل ألم الصدر، صعوبة التنفس، النزيف الغزير، الصداع الشديد المستمر أو تغير الرؤية. هذه أمثلة وليست قائمة كاملة؛ إذا ظهر أي منها اطلبي الرعاية فورًا ولا تنتظري اقتراحات التطبيق.,draft,5,false,physical_recovery,demo_candidate,علامات تستدعي رعاية عاجلة,informational,CDC – Urgent Maternal Warning Signs,https://www.cdc.gov/hearher/maternal-warning-signs/index.html,content-v2
+9,rest,ضعي الماء بالقرب منك إن أمكن، واشربي بحسب عطشك، ثم خذي دقيقتين للجلوس بهدوء قبل الانتقال للمهمة التالية. اتبعي أي تعليمات خاصة أعطاها لك طبيبك.,draft,2,false,sleep,demo_candidate,استراحة قبل المهمة التالية,actionable,,,content-v2
+10,rest,إذا كان طفلك نائمًا في مكان نوم آمن، وكان بإمكانك تأجيل العمل المنزلي، استغلي هذه الفرصة للراحة بدل القيام بمهمة إضافية.,draft,15,false,sleep,demo_candidate,اختاري الراحة,actionable,,,content-v2
+11,rest,إذا كان الجو مناسبًا، خففي الأصوات والإضاءة حولك لفترة قصيرة واختاري مكانًا مريحًا للجلوس.,draft,15,false,sleep,demo_candidate,مساحة هادئة,actionable,,,content-v2
+12,rest,اختاري وجبة بسيطة متوازنة من الأطعمة المتاحة لك، أو استعيني بمن يمكنه المساعدة في تجهيزها؛ ليس مطلوبًا منك إعداد وجبة معقدة اليوم.,draft,15,false,physical_recovery|sleep,demo_candidate,سهّلي تجهيز الوجبة,actionable,,,content-v2
+13,social,إذا رغبتِ في التواصل، أرسلي رسالة لشخص قريب منك، مثل «اشتقت للحديث معك، هل يناسبك أن نتحدث قليلًا اليوم؟».,draft,5,false,loneliness,demo_candidate,رسالة قصيرة لصديقة,actionable,,,content-v2
+14,social,شاركي شخصًا تثقين به شيئًا واحدًا يتعبك اليوم. يمكنك أن توضحي له هل تحتاجين إلى من يستمع لك أم إلى مساعدة عملية.,draft,5,false,loneliness|stress,demo_candidate,لا تحملي كل شيء وحدك,actionable,,,content-v2
+15,social,إذا كان الخروج مسموحًا لك طبيًا ومناسبًا لك ولطفلك وظروف المكان، ناقشي مع من يساعدك خيار نزهة هادئة قصيرة. يمكنك اختيار الجلوس قرب نافذة بدل الخروج.,draft,15,false,loneliness|baby_care,needs_review,تغيير الجو إن كان مناسبًا,actionable,,,content-v2
+16,social,إذا توفر شخص بالغ موثوق قادر على العناية بالطفل بأمان، اطلبي منه تولي رعايته مدة قصيرة متفقًا عليها لكي ترتاحي. اتفقا مسبقًا على احتياجات الطفل.,draft,30,true,loneliness|sleep,demo_candidate,وقت لكِ مع دعم موثوق,actionable,,,content-v2
+17,emotional,ضعي قدميك على الأرض إن كان ذلك مريحًا، وخذي خمسة أنفاس هادئة بطريقتك الطبيعية. لا تجبري نفسك على نمط تنفّس معين وتوقفي إذا شعرتِ بدوار.,draft,2,false,stress,demo_candidate,خمسة أنفاس طبيعية,actionable,,,content-v2
+18,emotional,تذكري شيئًا واحدًا فعلته اليوم، حتى لو كان ترتيب شيء بسيط أو أخذ وقت للراحة. اكتبيه أو قولي لنفسك: هذه خطوة تستحق التقدير.,draft,2,false,stress,demo_candidate,تقدير إنجاز صغير,actionable,,,content-v2
+19,emotional,اختاري مقطعًا هادئًا، أو اجلسي في صمت إن كنتِ تفضلين ذلك. خصصي لنفسك بضع دقائق حسب الظروف، مع إبقاء احتياجات الطفل في الحسبان.,draft,5,false,stress,demo_candidate,اختاري صوتًا تحبينه,actionable,,,content-v2
+20,emotional,مشاعرك تستحق الاهتمام. اختاري شخصًا تثقين به لتشاركيه ما تمرين به؛ وإذا كان الضيق أو الإرهاق شديدًا أو مستمرًا أو يعيق يومك، تواصلي مع مختص صحي.,draft,1,false,stress|loneliness,demo_candidate,اسمحي لنفسك بطلب الدعم,actionable,CDC – Pregnant and Postpartum Women,https://www.cdc.gov/hearher/pregnant-postpartum/,content-v2
+21,educational,في أول خمسة أشهر قد يضع الرضيع يديه قرب فمه أو يتجه نحو الثدي أو الزجاجة عند الجوع. وقد يغلق فمه أو يدير رأسه بعيدًا عند الشبع. ومن عمر 6 إلى 23 شهرًا قد يمد يده نحو الطعام عند الجوع أو يدفعه بعيدًا عند الشبع. إذا قلقتِ بشأن الأكل أو الرضاعة أو النمو، تحدثي مع طبيب الأطفال.,draft,5,false,baby_care|feeding,demo_candidate,كيف تلاحظين الجوع والشبع؟,informational,CDC – Signs Your Child Is Hungry or Full,https://www.cdc.gov/infant-toddler-nutrition/mealtime/signs-your-child-is-hungry-or-full.html,content-v2
+22,educational,قد تظهر تغيرات جسدية بعد الولادة، ويختلف التعافي حسب ظروفها. إذا كانت لديك غرز، اتبعي تعليمات العناية التي أعطاك إياها الفريق الصحي. أخبريه عن الألم الذي يزعجك أو صعوبة التبول، ولا تتجاهلي أعراضًا جديدة أو مقلقة.,draft,5,false,physical_recovery,demo_candidate,العناية بنفسك خلال التعافي,informational,NHS – Your body after the birth,https://www.nhs.uk/pregnancy/labour-and-birth/your-body/,content-v2
+23,educational,من المفيد إخبار الطبيبة بموعد ولادتك وأي أعراض ومدتها والأدوية التي تستخدمينها. اسألي: ما سبب الأعراض المحتمل؟ وهل أحتاج متابعة أو فحصًا؟ ومتى يجب طلب رعاية عاجلة؟ لا تنتظري الموعد إذا ظهرت أعراض طارئة.,draft,5,false,physical_recovery,demo_candidate,أسئلة تساعدك في موعد المتابعة,informational,CDC – Pregnant and Postpartum Women,https://www.cdc.gov/hearher/pregnant-postpartum/,content-v2
+24,educational,تحققي من الجوع والحفاض والحرارة والتعب. جربي حمله برفق والتحدث بصوت هادئ أو التأرجح اللطيف، ولا تهزّي الطفل بعنف أبدًا. إذا كان بكاؤه غير معتاد أو لا يهدأ، أو ظهرت علامات مرض، اطلبي مشورة طبية.,draft,5,false,baby_care,demo_candidate,خطوات لطيفة لتهدئة بكاء الطفل,informational,NHS – Soothing a crying baby,https://www.nhs.uk/baby/caring-for-a-newborn/soothing-a-crying-baby/,content-v2
