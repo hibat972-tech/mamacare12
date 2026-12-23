@@ -44,7 +44,7 @@ def main():
             "feeding_type": str(rng.choice(["breast", "mixed", "formula"])),
             "support_level": str(rng.choice(["always", "sometimes", "rarely"])),
             "support_topics": [str(t) for t in rng.choice(cf.TOPICS, size=int(rng.integers(1, 5)), replace=False)],
-            "available_minutes": None,  # current UI does not collect it
+            "available_minutes": None,
         }
         checks, exposures = [], []
         for d in range(DAYS):
@@ -54,7 +54,11 @@ def main():
             checks.append({"checkin_date": as_of.isoformat(), "mood": scale(3.0),
                            "energy": scale(base_energy), "sleep_hours": round(float(np.clip(rng.normal(base_sleep, 1.1), 0, 14)), 1),
                            "stress": scale(base_stress), "loneliness": scale(base_lonely),
-                           "pain": int(rng.integers(0, 11))})
+                           "pain": int(rng.integers(0, 11)),
+                           "available_minutes": int(rng.choice([3, 5, 10, 15, 30])),
+                           "support_now": bool(rng.integers(2)),
+                           "preferred_type": str(rng.choice(["any", "informational", "actionable"])),
+                           "focus_topic": str(rng.choice(cf.TOPICS))})
             # Simulate the prior three days of shown-item feedback, excluding current-day labels.
             prior = [e for e in exposures if d - 3 <= e["day"] < d]
             ratings = {}

@@ -1,3 +1,5 @@
+> Historical guide for an earlier iteration. For the current context-v2/content-v3 update, migration 005/006, feature schema and new model results, see [Experience update](EXPERIENCE_UPDATE.md).
+
 # Recommendation content v2 — fictional demonstration
 
 This incremental overlay follows the earlier MamaCare ML update on the

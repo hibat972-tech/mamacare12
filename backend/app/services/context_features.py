@@ -5,7 +5,7 @@ from math import isfinite
 
 from app.services import analysis, rules
 
-FEATURE_VERSION = "context-v1"
+FEATURE_VERSION = "context-v2"
 TOPICS = ("sleep", "stress", "loneliness", "physical_recovery", "baby_care", "feeding")
 PROFILE_ENUMS = {
     "delivery_type": {"vaginal", "cesarean", "other"},
@@ -73,17 +73,27 @@ def context(profile, checkins, as_of, prior_ratings=None, recently_shown=None):
         add("days_postpartum", days if days >= 0 else None)
     except (TypeError, ValueError):
         add("days_postpartum", None)
-    add("available_minutes", profile.get("available_minutes"))  # reserved; not yet collected
+    # Only today's context is used: yesterday's availability is not assumed.
+    daily = rows[-1] if rows and rows[-1].get("checkin_date") == as_of.isoformat() else {}
+    available = daily.get("available_minutes", profile.get("available_minutes"))
+    add("available_minutes", available)
+    support_now = daily.get("support_now")
+    base["support_now"] = "yes" if support_now is True else "no" if support_now is False else "unknown"
+    preference = daily.get("preferred_type")
+    base["preferred_type"] = preference if preference in {"informational", "actionable"} else "any"
+    focus = daily.get("focus_topic")
+    base["focus_topic"] = focus if focus in TOPICS else "unknown"
     for key, values in PROFILE_ENUMS.items():
         value = profile.get(key)
         base[key] = value if isinstance(value, str) and value in values else "unknown"
     first = profile.get("first_child")
     base["first_child"] = "yes" if first is True else "no" if first is False else "unknown"
-    topics = topic_set(profile)
+    topics = topic_set(profile) | ({focus} if focus in TOPICS else set())
     for t in TOPICS:
         base["topic_" + t] = int(t in topics)
     return {"base": base, "profile": profile, "summary": summary, "topics": topics,
-            "recently_shown": set(recently_shown or ()), "prior_ratings": prior_ratings or {}}
+            "recently_shown": set(recently_shown or ()), "prior_ratings": prior_ratings or {}, "available_minutes": available,
+            "support_now": support_now, "preference": base["preferred_type"], "focus_topic": base["focus_topic"]}
 
 
 def candidates(ctx, catalog, *, safety_blocked=False):
@@ -99,18 +109,24 @@ def candidates(ctx, catalog, *, safety_blocked=False):
             continue
         if item.get("requires_support") not in {"true", "false"}:
             continue
-        if item["requires_support"] == "true" and ctx["profile"].get("support_level") not in {"always", "sometimes"}:
+        if item["requires_support"] == "true" and not (
+                ctx["support_now"] is True or (ctx["support_now"] is None and
+                    ctx["profile"].get("support_level") in {"always", "sometimes"})):
             continue
         duration = number(item.get("duration_minutes"))
         if duration is None or duration <= 0 or not tags(item):
             continue
-        available = number(ctx["profile"].get("available_minutes"))
+        available = number(ctx.get("available_minutes"))
         if available is not None and (available < 0 or duration > available):
+            continue
+        if ctx["preference"] != "any" and item.get("recommendation_type") != ctx["preference"]:
             continue
         cat = item["category"]
         matched = ctx["topics"] & tags(item)
         if cat in needs:
             reason = needs[cat]
+        elif ctx["focus_topic"] in tags(item):
+            reason = "اخترتِ هذا الموضوع في تقييم اليوم"
         elif cat == "educational" and matched:
             reason = "اخترتِ هذا الموضوع ضمن المواضيع التي تحتاجين دعماً فيها"
         else:
@@ -137,3 +153,15 @@ def item_features(ctx, item):
     for t in TOPICS:
         base["item_tag_" + t] = int(t in item_tags)
     return base
+
+def explanation_codes(ctx, item):
+    codes = []
+    if number(ctx.get("available_minutes")) is not None:
+        codes.append("time")
+    if item.get("requires_support") == "true" and ctx.get("support_now") is True:
+        codes.append("support")
+    if ctx.get("preference") != "any":
+        codes.append("preference")
+    if ctx["topics"] & tags(item):
+        codes.append("topic")
+    return codes

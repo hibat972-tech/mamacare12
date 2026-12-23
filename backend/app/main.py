@@ -1,4 +1,6 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from typing import Literal
+import json
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +13,7 @@ try:  # optional: load backend/.env in development
 except ImportError:  # pragma: no cover
     pass
 
-from app.services import analysis, context_features, hybrid, rules, safety
+from app.services import analysis, context_features, hybrid, localization, rules, safety
 from app.supabase_auth import (
     create_history,
     fetch_checkins,
@@ -65,16 +67,19 @@ def health():
 
 
 @app.post("/recommendations/preview")
-def preview(req: PreviewRequest):
+def preview(req: PreviewRequest, lang: Literal["ar", "en"] = "ar"):
     """Stateless demo endpoint: check-ins are sent in the request, nothing is read from the database."""
     summary = analysis.summarize([c.model_dump() for c in req.checkins])
     recs = rules.recommend(summary, rules.load_catalog())
-    return {"summary": summary, "recommendations": recs}
+    return {"summary": summary, "recommendations": [localization.card(r, lang) for r in recs]}
 
 
 @app.post("/screening/epds")
 def epds(req: EpdsRequest):
-    return safety.epds_safety_check(req.answers)
+    try:
+        return safety.epds_safety_check(req.answers)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 def _mean(rows: list[dict], field: str):
@@ -95,7 +100,7 @@ async def demo_summary(context=Depends(verified_context)):
 
 
 @app.get("/recommendations/today")
-async def recommendations_today(context=Depends(verified_context)):
+async def recommendations_today(lang: Literal["ar", "en"] = "ar", local_day: date | None = None, context=Depends(verified_context)):
     """Recommendations from the signed-in mother's own stored check-ins (requires a Supabase token).
 
     Each recommendation is recorded once per day in recommendation_history so that feedback can be linked to it
@@ -110,8 +115,11 @@ async def recommendations_today(context=Depends(verified_context)):
     summary = analysis.summarize(list(reversed(rows)))  # database returns newest first; analysis wants oldest first
 
     day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    shown_today = {h["recommendation_id"]: h["history_id"] for h in await fetch_history(context, day_start.isoformat())}
-    earlier = await fetch_history(context, (day_start - timedelta(days=3)).isoformat(), day_start.isoformat())
+    selected_day = local_day if local_day and abs((local_day - day_start.date()).days) <= 1 else day_start.date()
+    today_rows = await fetch_history(context, (day_start - timedelta(days=1)).isoformat() if hybrid.enabled() else day_start.isoformat())
+    shown_today = {h["recommendation_id"]: h["history_id"] for h in today_rows}
+    earlier = await fetch_history(context, (day_start - timedelta(days=5 if hybrid.enabled() else 3)).isoformat(),
+                                  None if hybrid.enabled() else day_start.isoformat())
     recently_shown = {h["recommendation_id"] for h in earlier}
 
     catalog = rules.load_catalog()
@@ -119,26 +127,48 @@ async def recommendations_today(context=Depends(verified_context)):
         profile = await fetch_profile(context)
         if profile.get("consent_version") != "dev-0":
             raise HTTPException(403, "A fictional demo profile with dev-0 consent is required")
+        # Never associate legacy ratings with revised content.
+        versions = {r["recommendation_id"]: r["content_version"] for r in catalog}
+        earlier = [h for h in earlier if h.get("content_version") == versions.get(h["recommendation_id"]) and
+                   h.get("exposure_day") and
+                   (selected_day - timedelta(days=3)).isoformat() <= h["exposure_day"] < selected_day.isoformat()]
+        recently_shown = {h["recommendation_id"] for h in earlier}
+        shown_today = {h["recommendation_id"]: h["history_id"] for h in today_rows
+                       if h.get("content_version") == versions.get(h["recommendation_id"]) and
+                       h.get("exposure_day") == selected_day.isoformat()}
         past_feedback = await fetch_feedback(context, [h["history_id"] for h in earlier])
         prior_ratings = context_features.prior_feedback_by_item(earlier, past_feedback)
-        ctx = context_features.context(profile, list(reversed(rows)), day_start.date(),
+        ctx = context_features.context(profile, list(reversed(rows)), selected_day,
                                        prior_ratings, recently_shown)
         recs = hybrid.rank(ctx, catalog)
     else:
         recs = rules.recommend(summary, catalog, recently_shown)
 
-    new_items = [
-        {
-            "recommendation_id": r["recommendation_id"],
-            "rank": position,
-            "reason_text": r["reason"],
-            "engine_version": r["engine_version"],
-        }
-        for position, r in enumerate(recs, start=1)
-        if r["recommendation_id"] not in shown_today
-    ]
+    new_items = []
+    eligible = {item["recommendation_id"]: (item, baseline)
+                for item, _, baseline in context_features.candidates(ctx, catalog)} if hybrid.enabled() else {}
+    for position, r in enumerate(recs, start=1):
+        iid = r["recommendation_id"]
+        if iid in shown_today:
+            continue
+        record = {"recommendation_id": iid, "rank": position, "reason_text": r["reason"],
+                  "engine_version": r["engine_version"]}
+        if hybrid.enabled():
+            item, baseline = eligible[iid]
+            opt_in = profile.get("demo_research_opt_in") is True
+            record.update(exposure_day=selected_day.isoformat(), content_version=r["content_version"],
+                          model_version=r.get("model_version"), feature_version=context_features.FEATURE_VERSION,
+                          displayed_language=lang, catalogue_hash=hybrid.catalog_digest(catalog),
+                          ranking_score=r["score"], baseline_score=baseline, demo_research_at_show=opt_in,
+                          feature_snapshot=context_features.item_features(ctx, item) if opt_in else None)
+        new_items.append(record)
     for stored in await create_history(context, new_items):
         shown_today[stored["recommendation_id"]] = stored["history_id"]
+    # Concurrent requests can encounter an existing unique exposure. Recover its ID.
+    if hybrid.enabled() and any(i["recommendation_id"] not in shown_today for i in new_items):
+        for h in await fetch_history(context, (day_start - timedelta(days=1)).isoformat()):
+            if h.get("exposure_day") == selected_day.isoformat() and h.get("content_version") == versions.get(h["recommendation_id"]):
+                shown_today[h["recommendation_id"]] = h["history_id"]
 
     existing_feedback = await fetch_feedback(context, [shown_today[r["recommendation_id"]] for r in recs if r["recommendation_id"] in shown_today])
     for r in recs:
@@ -146,7 +176,9 @@ async def recommendations_today(context=Depends(verified_context)):
         r["history_id"] = history_id
         fb = existing_feedback.get(history_id)
         r["feedback"] = {"helpful": fb.get("helpful"), "tried": fb.get("tried")} if fb else None
-    return {"summary": summary, "recommendations": recs, "mode": "synthetic-demo"}
+        if hybrid.enabled() and fb and r["feedback"] is not None:
+            r["feedback"]["suitable"] = fb.get("suitable")
+    return {"summary": summary, "recommendations": [localization.card(r, lang) for r in recs], "mode": "synthetic-demo"}
 
 
 @app.post("/feedback")
@@ -159,3 +191,20 @@ async def feedback(req: FeedbackIn, context=Depends(verified_context)):
         raise HTTPException(404, "Recommendation not found")
     await save_feedback(context, req.history_id, fields)
     return {"status": "saved"}
+
+@app.get("/library")
+async def knowledge_library(lang: Literal["ar", "en"] = "ar", context=Depends(verified_context)):
+    if not hybrid.research_only_enabled():
+        raise HTTPException(503, "Development mode only")
+    profile = await fetch_profile(context)
+    if profile.get("consent_version") != "dev-0":
+        raise HTTPException(403, "Development profile required")
+    items = [{**rules.presentation_fields(item), "tags": item["tags"].split("|")}
+             for item in rules.load_catalog() if item.get("eligibility") == "demo_candidate"
+             and item.get("recommendation_type") == "informational"]
+    extra_path = rules.CATALOG_PATH.with_name("library_extras.json")
+    if extra_path.is_file():
+        # Separate original nonclinical reading material; not eligible for ML ranking.
+        for article in json.loads(extra_path.read_text(encoding="utf8")):
+            items.append({**rules.presentation_fields(article), "tags": article["tags"]})
+    return {"items": [localization.card(item, lang) for item in items]}

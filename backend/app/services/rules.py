@@ -24,6 +24,9 @@ def presentation_fields(item: dict) -> dict:
         "category": category,
         "title_ar": item.get("title_ar", ""),
         "content_ar": item["content_ar"],
+        "title_en": item.get("title_en", ""),
+        "content_en": item.get("content_en", ""),
+        "duration_minutes": item.get("duration_minutes"),
         "recommendation_type": kind,
         "content_version": item.get("content_version", "content-v1"),
     }

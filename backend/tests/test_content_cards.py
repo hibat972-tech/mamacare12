@@ -13,7 +13,7 @@ class ContentCardsTests(unittest.TestCase):
         for item in self.catalog:
             self.assertEqual(item["status"], "draft")
             self.assertTrue(item["title_ar"] and item["content_ar"])
-            self.assertEqual(item["content_version"], "content-v2")
+            self.assertEqual(item["content_version"], "content-v3")
             self.assertIn(item["recommendation_type"], {"informational", "actionable"})
             if item["category"] == "educational":
                 self.assertEqual(item["recommendation_type"], "informational")

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/page_art.dart';
+import '../../core/profile_options.dart';
 import '../../core/page_background.dart';
 import '../../core/strings.dart';
 import '../../core/widgets.dart';
@@ -22,6 +23,10 @@ class _CheckinScreenState extends State<CheckinScreen> {
   int? _loneliness;
   double _sleep = 6;
   double _pain = 0;
+  int? _minutes;
+  bool? _supportNow;
+  String _preference = 'any';
+  String? _focus;
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -45,6 +50,10 @@ class _CheckinScreenState extends State<CheckinScreen> {
           _stress = (c['stress'] as num?)?.toInt();
           _loneliness = (c['loneliness'] as num?)?.toInt();
           _sleep = ((c['sleep_hours'] as num?)?.toDouble() ?? 6).clamp(0, 14).toDouble();
+          _minutes = (c['available_minutes'] as num?)?.toInt();
+          _supportNow = c['support_now'] as bool?;
+          _preference = c['preferred_type'] as String? ?? 'any';
+          _focus = c['focus_topic'] as String?;
           _pain = ((c['pain'] as num?)?.toDouble() ?? 0).clamp(0, 10).toDouble();
         });
       }
@@ -72,6 +81,10 @@ class _CheckinScreenState extends State<CheckinScreen> {
         'loneliness': _loneliness,
         'sleep_hours': _sleep,
         'pain': _pain.round(),
+        'available_minutes': _minutes,
+        'support_now': _supportNow,
+        'preferred_type': _preference,
+        'focus_topic': _focus,
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.t('checkinSaved'))));
@@ -127,6 +140,39 @@ class _CheckinScreenState extends State<CheckinScreen> {
     );
   }
 
+  Widget _contextCard() => SectionCard(
+    icon: '🌿', title: S.pick(['ظروفك اليوم (اختياري)', 'Your situation today (optional)']),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(S.pick(['كم دقيقة متاحة لك؟', 'How many minutes do you have?'])),
+      Wrap(spacing: 8, children: [
+        for (final m in [0, 2, 5, 10, 15, 30, 60])
+          ChoiceChip(label: Text('$m'), selected: _minutes == m,
+            onSelected: _busy ? null : (v) => setState(() => _minutes = v ? m : null)),
+      ]),
+      const SizedBox(height: 12),
+      Text(S.pick(['هل يوجد من يساعدك الآن؟', 'Is someone available to help now?'])),
+      Wrap(spacing: 8, children: [
+        for (final v in [true, false])
+          ChoiceChip(label: Text(S.t(v ? 'yes' : 'no')), selected: _supportNow == v,
+            onSelected: _busy ? null : (on) => setState(() => _supportNow = on ? v : null)),
+      ]),
+      const SizedBox(height: 12),
+      Text(S.pick(['ماذا تفضلين اليوم؟', 'What would you prefer today?'])),
+      Wrap(spacing: 8, children: [
+        for (final entry in const {'any': ['الاثنان','Either'], 'informational': ['معلومة','Information'], 'actionable': ['نشاط','Activity']}.entries)
+          ChoiceChip(label: Text(S.pick(entry.value)), selected: _preference == entry.key,
+            onSelected: _busy ? null : (v) => setState(() => _preference = v ? entry.key : 'any')),
+      ]),
+      const SizedBox(height: 12),
+      Text(S.pick(['موضوع تحتاجين دعماً فيه اليوم', 'A topic to focus on today'])),
+      Wrap(spacing: 8, children: [
+        for (final entry in supportTopics.entries)
+          ChoiceChip(label: Text(S.pick(entry.value)), selected: _focus == entry.key,
+            onSelected: _busy ? null : (v) => setState(() => _focus = v ? entry.key : null)),
+      ]),
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -156,6 +202,7 @@ class _CheckinScreenState extends State<CheckinScreen> {
                           14, 28, (v) => setState(() => _sleep = v)),
                       _slider('🩹', S.t('qPain'), '${_pain.round()}', _pain, 0, 10, 10,
                           (v) => setState(() => _pain = v)),
+                      _contextCard(),
                       Text(S.t('checkinDisclaimer'), style: Theme.of(context).textTheme.bodySmall),
                       if (_error != null) ...[
                         const SizedBox(height: 8),

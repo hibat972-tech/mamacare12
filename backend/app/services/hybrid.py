@@ -77,6 +77,8 @@ def rank(ctx, catalog, *, safety_blocked=False, loaded=None, k=3):
         score = rule_score if scores is None else scores[i] - 0.15 * int(recent)
         recs.append({**rules.presentation_fields(item), "reason": reason,
                      "score": round(score, 6),
+                     "explanation_codes": features.explanation_codes(ctx, item),
+                     "model_version": (manifest or {}).get("model_sha256", "")[:16] if scores is not None else "filtered-rules",
                      "engine_version": "filtered-rules-demo-v1" if scores is None else
                      "hybrid-demo-v1-" + manifest["selected_model"]})
     recs.sort(key=lambda r: (-r["score"], int(r["recommendation_id"])))

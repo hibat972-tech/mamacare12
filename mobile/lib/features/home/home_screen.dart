@@ -8,6 +8,9 @@ import '../../core/profile_options.dart';
 import '../../core/strings.dart';
 import '../../core/widgets.dart';
 import '../checkin/checkin_screen.dart';
+import '../community/community_screen.dart';
+import '../library/library_screen.dart';
+import '../support/support_screen.dart';
 import '../onboarding/profile_screen.dart';
 import '../progress/progress_screen.dart';
 import '../suggestions/suggestions_screen.dart';
@@ -121,6 +124,23 @@ class HomeScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const ProgressScreen()),
                   ),
+                ),
+                ActionCard(
+                  icon: '📖', title: S.pick(['مكتبة المعرفة','Knowledge library']),
+                  subtitle: S.pick(['معلومات منظمة حسب احتياجك','Browse useful information']),
+                  color: const Color(0xFFE4F0FF),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LibraryScreen())),
+                ),
+                ActionCard(
+                  icon: '🤝', title: S.pick(['مجتمع الأمهات','Mothers community']),
+                  subtitle: S.pick(['مساحة عامة مشتركة للتشجيع','One shared space for encouragement']),
+                  color: const Color(0xFFF1E5F6),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CommunityScreen())),
+                ),
+                ActionCard(
+                  icon: '💜', title: S.pick(['الدعم والمساعدة','Support and help']),
+                  color: const Color(0xFFFCE4EC),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SupportScreen())),
                 ),
                 ActionCard(
                   icon: '✏️',

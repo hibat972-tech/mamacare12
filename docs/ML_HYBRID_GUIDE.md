@@ -1,3 +1,5 @@
+> Historical guide for an earlier iteration. For the current context-v2/content-v3 update, migration 005/006, feature schema and new model results, see [Experience update](EXPERIENCE_UPDATE.md).
+
 # MamaCare — Experimental hybrid recommender (feature/ml-recommender)
 
 ## Scope and safety

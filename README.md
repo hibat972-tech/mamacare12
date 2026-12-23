@@ -5,6 +5,8 @@
 Graduation Project — Computer Engineering  
 Birzeit University | Academic Year 2026/2027
 
+> Latest development update: [Experience and Feedback Loop](docs/EXPERIENCE_UPDATE.md). This guide supersedes earlier migration, feature-version and model setup instructions for the new overlay.
+
 ## 1. Project Overview
 
 Rafiqa is a supportive mobile application designed to help mothers during the first months after childbirth.
@@ -39,7 +41,7 @@ A separate safety pathway handles postpartum mental health screening using the E
 | Explainable AI | Providing understandable reasons behind recommendations. |
 | Privacy and Security | Authentication, access control, and user-specific data protection. |
 
-The community feature is outside the current project scope to prioritize the personalized support and AI components.
+The controlled fictional prototype now includes one shared, moderated mothers community, bilingual recommendations, daily context, weekly insights, a knowledge library and an offline feedback-learning experiment. See [Experience update installation and verification](docs/EXPERIENCE_UPDATE.md) for the required 005/006 migrations and current scope. No real-use release is approved.
 
 ## 4. System Architecture
 

@@ -22,7 +22,7 @@ from app.services import context_features as cf, hybrid, rules
 DATA = HERE / "data" / "synthetic_interactions.csv"
 OUT = HERE / "models" / "ranker.joblib"
 EXCLUDE = {"research_mother_id", "day", "rule_score", "helpful_label"}
-CATEGORICAL = ["recommendation_id", "category", "delivery_type", "feeding_type", "support_level", "first_child"]
+CATEGORICAL = ["recommendation_id", "category", "delivery_type", "feeding_type", "support_level", "first_child", "support_now", "preferred_type", "focus_topic"]
 
 
 def evaluate(df, score_col, k=3):

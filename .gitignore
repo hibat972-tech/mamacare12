@@ -25,3 +25,8 @@ mobile/.dart_tool/
 
 ml/data/synthetic_interactions.json
 ml/models/ranker.json
+
+# Local fictional-feedback exports, experimental models, dashboards
+ml/data/*.json
+ml/models/*.json
+ml/reports/

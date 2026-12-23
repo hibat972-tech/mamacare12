@@ -38,7 +38,7 @@ async def fetch_checkins(context, limit: int = 7) -> list[dict]:
     url, headers, uid = context
     params = {
         "mother_id": f"eq.{uid}",
-        "select": "checkin_date,mood,energy,sleep_hours,stress,loneliness,pain",
+        "select": "checkin_date,mood,energy,sleep_hours,stress,loneliness,pain,available_minutes,support_now,preferred_type,focus_topic",
         "order": "checkin_date.desc",
         "limit": limit,
     }
@@ -56,7 +56,7 @@ async def fetch_profile(context) -> dict:
     """Fetch only the profile of the authenticated user, with the user's token."""
     url, headers, uid = context
     params = {"mother_id": f"eq.{uid}",
-              "select": "delivery_date,delivery_type,first_child,feeding_type,support_level,support_topics,consent_version",
+              "select": "delivery_date,delivery_type,first_child,feeding_type,support_level,support_topics,consent_version,demo_research_opt_in",
               "limit": 1}
     try:
         async with httpx.AsyncClient(timeout=10) as client:
@@ -78,7 +78,7 @@ async def fetch_history(context, since_iso: str, before_iso: str | None = None) 
     url, headers, uid = context
     params = [
         ("mother_id", f"eq.{uid}"),
-        ("select", "history_id,recommendation_id,shown_at"),
+        ("select", "history_id,recommendation_id,shown_at,exposure_day,content_version"),
         ("shown_at", f"gte.{since_iso}"),
         ("order", "shown_at.desc"),
     ]
@@ -98,10 +98,12 @@ async def create_history(context, items: list[dict]) -> list[dict]:
     if not items:
         return []
     body = [{**item, "mother_id": uid} for item in items]
-    post_headers = {**headers, "Prefer": "return=representation"}
+    versioned = all(item.get("exposure_day") is not None for item in items)
+    post_headers = {**headers, "Prefer": "return=representation" + (",resolution=ignore-duplicates" if versioned else "")}
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.post(f"{url}/rest/v1/recommendation_history", headers=post_headers, json=body)
+            response = await client.post(f"{url}/rest/v1/recommendation_history", headers=post_headers, json=body,
+                                         params={"on_conflict": "mother_id,exposure_day,recommendation_id,content_version"} if versioned else None)
     except httpx.RequestError:
         return []
     return response.json() if response.status_code in (200, 201) else []
@@ -113,7 +115,7 @@ async def fetch_feedback(context, history_ids: list[int]) -> dict[int, dict]:
     if not history_ids:
         return {}
     ids = ",".join(str(i) for i in history_ids)
-    params = {"mother_id": f"eq.{uid}", "select": "history_id,helpful,tried", "history_id": f"in.({ids})"}
+    params = {"mother_id": f"eq.{uid}", "select": "history_id,helpful,tried,suitable,rated_at", "history_id": f"in.({ids})"}
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             response = await client.get(f"{url}/rest/v1/recommendation_feedback", headers=headers, params=params)
