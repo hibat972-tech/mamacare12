@@ -1,3 +1,5 @@
+> Current experience update: see [install and test](../docs/EXPERIENCE_UPDATE.md) for bilingual content, new 005/006 migrations, daily context, library and moderated community.
+
 # Mobile app (Flutter)
 
 Arabic (right-to-left) and English. The user chooses the language on the first screen.

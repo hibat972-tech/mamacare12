@@ -17,11 +17,11 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen> {
   final _service = CheckinService();
-  late Future<List<Map<String, dynamic>>> _future = _service.loadRecent(limit: 7);
+  late Future<List<Map<String, dynamic>>> _future = _service.loadRecent(limit: 14);
 
   void _reload() {
     setState(() {
-      _future = _service.loadRecent(limit: 7);
+      _future = _service.loadRecent(limit: 14);
     });
   }
 
@@ -110,7 +110,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
       return [_message('${S.t('errProgress')}${snapshot.error}', buttonText: S.t('retry'), onPressed: _reload)];
     }
     // The database returns newest first; charts read oldest to newest.
-    final rows = (snapshot.data ?? []).reversed.toList();
+    final all = (snapshot.data ?? []).reversed.toList();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final start = today.subtract(const Duration(days: 6));
+    final previousStart = today.subtract(const Duration(days: 13));
+    bool inRange(Map<String,dynamic> r, DateTime from, DateTime until) {
+      final d = DateTime.tryParse('${r['checkin_date']}');
+      return d != null && !d.isBefore(from) && d.isBefore(until);
+    }
+    final rows = all.where((r) => inRange(r, start, today.add(const Duration(days: 1)))).toList();
+    final previous = all.where((r) => inRange(r, previousStart, start)).toList();
     if (rows.isEmpty) {
       return [
         _message(S.t('noProgress'),
@@ -120,7 +130,26 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 .then((_) => _reload())),
       ];
     }
+    final observations = <String>[];
+    for (final key in ['mood','energy','stress','loneliness','sleep_hours']) {
+      final currentValues = rows.map((r) => _num(r,key)).whereType<double>().toList();
+      final olderValues = previous.map((r) => _num(r,key)).whereType<double>().toList();
+      if (currentValues.length < 2 || olderValues.length < 2) continue;
+      final delta = _average(currentValues)! - _average(olderValues)!;
+      final name = S.t({'mood':'metricMood','energy':'metricEnergy','stress':'metricStress','loneliness':'metricLonely','sleep_hours':'metricSleep'}[key]!);
+      final change = delta.abs() < 0.15 ? S.pick(['قريب من السابق','similar to the previous week']) :
+        (delta > 0 ? S.pick(['ارتفع المتوسط','average increased']) : S.pick(['انخفض المتوسط','average decreased']));
+      observations.add('$name: $change (${delta >= 0 ? '+' : ''}${delta.toStringAsFixed(1)})');
+    }
     return [
+      SectionCard(icon: '🌱', title: S.pick(['ملخص أسبوعك','Your weekly summary']), child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(S.pick(['سجلات هذا الأسبوع: ${rows.length}/7، السابق: ${previous.length}/7','This week: ${rows.length}/7 entries; previous: ${previous.length}/7'])),
+          const SizedBox(height: 8),
+          if (observations.isEmpty) Text(S.pick(['نحتاج تسجيلات أكثر في الفترتين للمقارنة.','More entries in both periods are needed for comparison.'])),
+          for (final observation in observations) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(observation)),
+          Text(S.pick(['هذه مقارنة وصفية وليست تقييماً طبياً.','This is a descriptive comparison, not a medical assessment.']), style: Theme.of(context).textTheme.bodySmall),
+        ])),
       SectionCard(
         icon: '📅',
         title: S.t('daysRecorded'),

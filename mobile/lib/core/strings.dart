@@ -94,8 +94,8 @@ class S {
     'whyPrefix': ['السبب: ', 'Why: '],
     'noCheckinYet': ['لا توجد تقييمات بعد. أجيبي عن التقييم اليومي لتظهر اقتراحاتك.', 'No check-ins yet. Do your daily check-in so your suggestions can appear.'],
     'noSuggestionsNow': [
-      'لا توجد اقتراحات خاصة اليوم، وهذا شيء جيد. استمري بالتقييم اليومي.',
-      'No special suggestions today, which is a good sign. Keep doing your daily check-in.'
+      'لا توجد اقتراحات مناسبة من القائمة حاليًا. يمكنك متابعة التقييم اليومي.',
+      'No matching suggestions are available right now. You can continue your daily check-ins.'
     ],
     'errApiNetwork': [
       'تعذّر الوصول إلى الخادم. تأكدي أن خادم FastAPI يعمل (انظري docs/supabase_transition.md) ثم أعيدي المحاولة.',
@@ -121,6 +121,8 @@ class S {
     'daysRecorded': ['أيام مسجّلة', 'Days recorded'],
     'feedbackQuestion': ['هل كان الاقتراح مفيدًا؟', 'Was this suggestion helpful?'],
     'triedIt': ['جرّبته', 'I tried it'],
+    'readIt': ['قرأتها', 'I read it'],
+    'informationFeedbackQuestion': ['هل كانت المعلومة مفيدة؟', 'Was this information helpful?'],
     'feedbackThanks': ['شكرًا، تم حفظ رأيك.', 'Thanks, your feedback is saved.'],
     'feedbackError': ['تعذّر حفظ رأيك. حاولي مجددًا.', 'Could not save your feedback. Please try again.'],
     'dailyCheckin': ['التقييم اليومي', 'Daily check-in'],

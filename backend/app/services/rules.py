@@ -13,6 +13,25 @@ def load_catalog(path: Path = CATALOG_PATH) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def presentation_fields(item: dict) -> dict:
+    """Explicit public fields; internal source/review metadata never leaves the catalog."""
+    category = item["category"]
+    kind = item.get("recommendation_type")
+    if kind not in {"informational", "actionable"}:
+        kind = "informational" if category == "educational" else "actionable"
+    return {
+        "recommendation_id": item["recommendation_id"],
+        "category": category,
+        "title_ar": item.get("title_ar", ""),
+        "content_ar": item["content_ar"],
+        "title_en": item.get("title_en", ""),
+        "content_en": item.get("content_en", ""),
+        "duration_minutes": item.get("duration_minutes"),
+        "recommendation_type": kind,
+        "content_version": item.get("content_version", "content-v1"),
+    }
+
+
 def identify_needs(summary: dict) -> dict[str, str]:
     """Return {need: reason}. Thresholds are placeholders, to be reviewed by a specialist."""
     needs: dict[str, str] = {}
@@ -36,9 +55,7 @@ def recommend(summary: dict, catalog: list[dict], recently_shown: set[str] | Non
         score = (2.0 if cat in needs else 0.0) - (1.0 if item["recommendation_id"] in recently_shown else 0.0)
         if score > 0:
             ranked.append({
-                "recommendation_id": item["recommendation_id"],
-                "category": cat,
-                "content_ar": item["content_ar"],
+                **presentation_fields(item),
                 "reason": needs[cat],
                 "score": score,
                 "engine_version": ENGINE_VERSION,

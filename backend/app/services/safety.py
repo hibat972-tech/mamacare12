@@ -1,4 +1,4 @@
-"""Safety rules. The AI never diagnoses; these are fixed, reviewable rules."""
+"""Safety rules. The application never diagnoses; these are fixed, reviewable rules."""
 
 
 def epds_safety_check(answers: list[int], cutoff: int | None = None) -> dict:
@@ -19,3 +19,26 @@ def epds_safety_check(answers: list[int], cutoff: int | None = None) -> dict:
         "cutoff_reached": cutoff_reached,
         "safety_mode": item10_flag or bool(cutoff_reached),
     }
+
+
+# Draft text for the safety screen. It does not diagnose and it gives no phone numbers yet.
+# A specialist must review the wording and add the local emergency and referral contacts.
+SAFETY_MESSAGE = {
+    "ar": {
+        "title": "نحن بجانبك",
+        "body": "الإجابات التي أرسلتِها تجعلنا نريد أن نطمئن عليك. من فضلك تحدّثي اليوم مع طبيبك أو مع شخص تثقين به. "
+                "وإذا شعرتِ أنك قد تؤذين نفسك أو أنك في خطر الآن، فاتصلي بالطوارئ فورًا أو اطلبي من شخص قريب أن يبقى معك.",
+        "note": "هذا التطبيق لا يشخّص أي حالة، وليس بديلًا عن الطبيب.",
+    },
+    "en": {
+        "title": "We are with you",
+        "body": "Your answers make us want to check on you. Please talk today with your doctor or with someone you trust. "
+                "If you feel you might hurt yourself or you are in danger right now, call emergency services immediately "
+                "or ask someone close to stay with you.",
+        "note": "This application does not diagnose any condition and does not replace a doctor.",
+    },
+}
+
+
+def safety_message(lang: str = "ar") -> dict:
+    return {**SAFETY_MESSAGE["en" if lang == "en" else "ar"], "reviewed": False}
