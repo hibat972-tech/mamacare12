@@ -17,11 +17,13 @@ from app.services import analysis, context_features, hybrid, localization, rules
 from app.supabase_auth import (
     create_history,
     fetch_checkins,
+    fetch_latest_screening,
     fetch_feedback,
     fetch_history,
     fetch_profile,
     history_belongs_to_user,
     save_feedback,
+    save_screening,
     verified_context,
 )
 
@@ -82,6 +84,28 @@ def epds(req: EpdsRequest):
         raise HTTPException(422, str(e)) from e
 
 
+@app.post("/screening/epds/submit")
+async def epds_submit(req: EpdsRequest, lang: Literal["ar", "en"] = "ar", context=Depends(verified_context)):
+    """Score the screening, store the result for the signed-in mother and return it.
+
+    The result is returned even when it cannot be stored, so that the safety screen is never skipped.
+    """
+    try:
+        result = safety.epds_safety_check(req.answers)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    saved = await save_screening(context, result)
+    return {**result, "saved": saved, "safety": safety.safety_message(lang) if result["safety_mode"] else None}
+
+
+@app.get("/screening/latest")
+async def screening_latest(lang: Literal["ar", "en"] = "ar", context=Depends(verified_context)):
+    latest = await fetch_latest_screening(context)
+    safety_mode = bool(latest and latest.get("safety_mode"))
+    return {"latest": latest, "safety_mode": safety_mode,
+            "safety": safety.safety_message(lang) if safety_mode else None}
+
+
 def _mean(rows: list[dict], field: str):
     values = [r[field] for r in rows if r.get(field) is not None]
     return round(sum(values) / len(values), 2) if values else None
@@ -109,6 +133,10 @@ async def recommendations_today(lang: Literal["ar", "en"] = "ar", local_day: dat
     """
     if hybrid.enabled() and not hybrid.research_only_enabled():
         raise HTTPException(503, "Hybrid mode requires FICTIONAL_DATA_ONLY=true")
+    # Safety comes first: after a screening that triggered safety mode, ordinary suggestions are not shown.
+    latest_screening = await fetch_latest_screening(context)
+    if latest_screening and latest_screening.get("safety_mode") is True:
+        return {"summary": {}, "recommendations": [], "safety_mode": True, "safety": safety.safety_message(lang)}
     rows = await fetch_checkins(context, limit=7)
     if not rows:
         return {"summary": {}, "recommendations": []}

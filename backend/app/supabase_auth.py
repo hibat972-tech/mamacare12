@@ -151,3 +151,35 @@ async def save_feedback(context, history_id: int, fields: dict) -> None:
         raise HTTPException(503, "Database unavailable")
     if response.status_code not in (200, 201, 204):
         raise HTTPException(503, "Database unavailable")
+
+
+# ---- EPDS screening results (table from supabase/migrations/009_epds_screenings.sql) ----
+
+
+async def save_screening(context, result: dict) -> bool:
+    """Store the result of a screening (total and flags only). Returns False if it could not be stored."""
+    url, headers, uid = context
+    body = {"mother_id": uid, "total_score": result["total_score"],
+            "item10_flag": result["item10_flag"], "safety_mode": result["safety_mode"]}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.post(f"{url}/rest/v1/epds_screenings", headers=headers, json=body)
+    except httpx.RequestError:
+        return False
+    return response.status_code in (200, 201)
+
+
+async def fetch_latest_screening(context) -> dict | None:
+    """Most recent screening of the signed-in mother, or None (also when the table is missing)."""
+    url, headers, uid = context
+    params = {"mother_id": f"eq.{uid}", "select": "screened_at,total_score,item10_flag,safety_mode",
+              "order": "screened_at.desc", "limit": 1}
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(f"{url}/rest/v1/epds_screenings", headers=headers, params=params)
+    except httpx.RequestError:
+        return None
+    if response.status_code != 200:
+        return None
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else None
