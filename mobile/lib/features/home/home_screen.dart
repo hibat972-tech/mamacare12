@@ -10,6 +10,7 @@ import '../library/library_screen.dart';
 import '../support/support_screen.dart';
 import '../onboarding/profile_screen.dart';
 import '../progress/progress_screen.dart';
+import '../screening/epds_screen.dart';
 import '../suggestions/suggestions_screen.dart';
 import '../family/family_logic.dart';
 import '../family/family_ui.dart';
@@ -44,6 +45,7 @@ class HomeScreen extends StatelessWidget {
         tile(Icons.lightbulb_rounded,S.t('todaySuggestions'),S.t('suggestionsCardSub'),const Color(0xFFFFEAC4),const SuggestionsScreen()),
         tile(Icons.insights_rounded,S.t('progress'),S.t('progressCardSub'),const Color(0xFFE0F0E3),const ProgressScreen(),round:false),
         tile(Icons.edit_note_rounded,tr('مفكرتي الخاصة','My private journal'),tr('أفكارك ومشاعرك، لكِ فقط','Your thoughts, just for you'),const Color(0xFFF3E1F2),const JournalScreen()),
+        tile(Icons.favorite_border_rounded,tr('استبيان العافية','Well-being questionnaire'),tr('10 أسئلة قصيرة','10 short questions'),const Color(0xFFFFE4E7),const EpdsScreen()),
         tile(Icons.picture_as_pdf_outlined,tr('تقرير للطبيبة','Clinician report'),tr('ملخص تختارين محتواه','Choose what to export'),const Color(0xFFE1E9F6),const ReportScreen(),round:false),
       ]),
       if(birth!=null)...[

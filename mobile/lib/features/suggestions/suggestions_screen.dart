@@ -5,6 +5,7 @@ import '../../core/page_background.dart';
 import '../../core/strings.dart';
 import '../../core/widgets.dart';
 import '../checkin/checkin_screen.dart';
+import '../screening/safety_card.dart';
 import 'feedback_row.dart';
 import 'suggestions_service.dart';
 
@@ -136,6 +137,10 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
       return [_message(text, buttonText: S.t('retry'), onPressed: _reload)];
     }
     final data = snapshot.data!;
+    // After a questionnaire that triggered safety mode, the backend sends no ordinary suggestions.
+    if (data['safety_mode'] == true) {
+      return [SafetyCard(safety: data['safety'] as Map<String, dynamic>?)];
+    }
     final summary = (data['summary'] as Map?) ?? {};
     final recs = ((data['recommendations'] as List?) ?? []).cast<Map<String, dynamic>>();
     if (summary.isEmpty) {
