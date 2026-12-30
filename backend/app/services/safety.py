@@ -1,4 +1,4 @@
-"""Safety rules. The AI never diagnoses; these are fixed, reviewable rules."""
+"""Safety rules. The application never diagnoses; these are fixed, reviewable rules."""
 
 
 def epds_safety_check(answers: list[int], cutoff: int | None = None) -> dict:

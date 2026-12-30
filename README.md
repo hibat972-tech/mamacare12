@@ -1,6 +1,6 @@
 # Rafiqa (رفيقة)
 
-**AI-Powered Postpartum Well-being and Personalized Support**
+**Postpartum Well-being and Personalized Support**
 
 Graduation Project — Computer Engineering  
 Birzeit University | Academic Year 2026/2027
@@ -15,7 +15,7 @@ The application aims to monitor maternal well-being through daily check-ins, ide
 
 A separate safety pathway handles postpartum mental health screening using the Edinburgh Postnatal Depression Scale (EPDS) and guides mothers toward professional support when appropriate.
 
-> Rafiqa is a supportive tool, not a medical diagnostic or treatment system. Artificial intelligence does not diagnose a mother's mental health condition or replace healthcare professionals.
+> Rafiqa is a supportive tool, not a medical diagnostic or treatment system. The application does not diagnose a mother's mental health condition or replace healthcare professionals.
 
 ## 2. Project Objectives
 
@@ -38,7 +38,7 @@ A separate safety pathway handles postpartum mental health screening using the E
 | Personalized Recommendations | Context-aware ranking of suitable activities and suggestions. |
 | Recommendation Feedback | Collecting user feedback to evaluate recommendation usefulness. |
 | EPDS Screening | A separate mental health screening and safety pathway. |
-| Explainable AI | Providing understandable reasons behind recommendations. |
+| Explainable suggestions | Providing understandable reasons behind recommendations. |
 | Privacy and Security | Authentication, access control, and user-specific data protection. |
 
 The controlled fictional prototype now includes one shared, moderated mothers community, bilingual recommendations, daily context, weekly insights, a knowledge library and an offline feedback-learning experiment. See [Experience update installation and verification](docs/EXPERIENCE_UPDATE.md) for the required 005/006 migrations and current scope. No real-use release is approved.
@@ -497,7 +497,7 @@ Rafiqa handles sensitive postpartum well-being information. Therefore:
 - EPDS is a screening tool, not a diagnostic tool.
 - Safety rules must take priority over machine learning recommendations.
 - High-risk situations must be directed toward appropriate professional support.
-- AI-generated outputs must not provide medical diagnoses or replace healthcare professionals.
+- The suggestions must not provide medical diagnoses or replace healthcare professionals.
 - Research datasets must be de-identified or pseudonymized as appropriate.
 
 ## 13. Team Development Guidelines
