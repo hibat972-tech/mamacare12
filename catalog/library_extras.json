@@ -1,0 +1,35 @@
+[
+  {
+    "recommendation_id": "library-support-1",
+    "category": "educational",
+    "title_ar": "كيف تطلبين مساعدة محددة؟",
+    "title_en": "How to ask for specific support",
+    "content_ar": "فكري بمهمة واحدة يمكن أن يتولاها شخص تثقين به. اختاري طلباً واضحاً ووقتاً يناسبكما، مثل: هل تستطيع مساعدتي في تجهيز الوجبة اليوم؟ وإذا لم يتوفر الدعم، يمكنك إعادة ترتيب أولوياتك دون لوم نفسك.",
+    "content_en": "Think of one task a trusted person could take on. Make a clear request at a time that suits you both, for example: Could you help prepare a meal today? If help is not available, you can reconsider your priorities without blaming yourself.",
+    "recommendation_type": "informational",
+    "content_version": "library-v1",
+    "tags": ["loneliness", "stress", "physical_recovery"]
+  },
+  {
+    "recommendation_id": "library-support-2",
+    "category": "educational",
+    "title_ar": "خطة مرنة لليوم المزدحم",
+    "title_en": "A flexible plan for a busy day",
+    "content_ar": "اختاري أهم مهمة واحدة، ومهمة يمكن تأجيلها، وشيئاً صغيراً تحبين فعله لنفسك. راجعي الخطة عندما تتغير الظروف. لا توجد درجة نجاح يجب تحقيقها في التطبيق.",
+    "content_en": "Choose one important task, one that can wait, and one small thing you enjoy doing for yourself. Revisit the plan when circumstances change. There is no score you must achieve in this app.",
+    "recommendation_type": "informational",
+    "content_version": "library-v1",
+    "tags": ["stress", "sleep"]
+  },
+  {
+    "recommendation_id": "library-support-3",
+    "category": "educational",
+    "title_ar": "مساحة للحديث والاستماع",
+    "title_en": "Making space to talk and listen",
+    "content_ar": "إذا رغبتِ بالحديث، اختاري شخصاً ترتاحين له وأخبريه إن كنتِ تفضلين أن يستمع فقط أو يساعدك في أمر عملي. في مجتمع التطبيق، شاركي التشجيع دون نشر معلومات شخصية أو تقديم تشخيصات ونصائح طبية.",
+    "content_en": "If you would like to talk, choose someone you feel comfortable with and let them know whether you prefer listening or practical help. In the app community, share encouragement without posting private information, diagnoses or medical advice.",
+    "recommendation_type": "informational",
+    "content_version": "library-v1",
+    "tags": ["loneliness", "stress"]
+  }
+]

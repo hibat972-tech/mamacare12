@@ -29,6 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _supportLevel;
   final Set<String> _topics = {};
   bool _consent = false;
+  bool _research = false;
   bool _busy = false;
   String? _error;
 
@@ -51,6 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final topics = p['support_topics'];
       if (topics is List) _topics.addAll(topics.map((e) => e.toString()));
       _consent = p['consent_version'] != null;
+      _research = p['demo_research_opt_in'] == true;
     }
   }
 
@@ -96,6 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'feeding_type': _feedingType,
         'support_level': _supportLevel,
         'support_topics': _topics.toList(),
+        'demo_research_opt_in': _research,
         'consent_version': consentVersion,
         'consent_at': DateTime.now().toUtc().toIso8601String(),
       });
@@ -260,6 +263,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 value: _consent,
                 onChanged: _busy ? null : (v) => setState(() => _consent = v ?? false),
                 title: Text(S.t('consent')),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+              ),
+              CheckboxListTile(
+                value: _research,
+                onChanged: _busy ? null : (v) => setState(() => _research = v ?? false),
+                title: Text(S.pick(['اختياري: أسمح باستخدام تقييماتي الوهمية وخصائص الاقتراحات في تجربة تدريب الموديل. إلغاء الاختيار يمنع تصدير بياناتي لاحقاً.', 'Optional: allow fictional ratings and suggestion features for model experiments. Unchecking prevents future exports.'])),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
               ),

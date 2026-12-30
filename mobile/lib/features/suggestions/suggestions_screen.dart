@@ -8,7 +8,7 @@ import '../checkin/checkin_screen.dart';
 import 'feedback_row.dart';
 import 'suggestions_service.dart';
 
-/// Today's suggestions, produced by the rule-based engine from the mother's own check-ins.
+/// Today's suggestions, ranked by the configured demo engine.
 class SuggestionsScreen extends StatefulWidget {
   const SuggestionsScreen({super.key});
 
@@ -59,38 +59,64 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
   Widget _recommendationCard(Map<String, dynamic> r) {
     final category = '${r['category']}';
     final name = _categoryNames[category];
+    final title = (r['title'] as String?)?.trim() ?? '';
+    final informational = r['recommendation_type'] == 'informational' ||
+        (r['recommendation_type'] == null && category == 'educational');
     return SectionCard(
       icon: _icons[category] ?? '💡',
       title: name == null ? category : S.pick(name),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The suggestion texts in the catalog are Arabic for now.
+          // Localized content from the API; evidence metadata remains internal.
+          if (title.isNotEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                title,
+                textDirection: S.isAr ? TextDirection.rtl : TextDirection.ltr,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           SizedBox(
             width: double.infinity,
             child: Text(
-              '${r['content_ar']}',
-              textDirection: TextDirection.rtl,
+              '${r['content'] ?? ''}',
+              textDirection: S.isAr ? TextDirection.rtl : TextDirection.ltr,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ),
           if (r['reason'] != null) ...[
             const SizedBox(height: 8),
-            if (!S.isAr) Text(S.t('whyLabel'), style: Theme.of(context).textTheme.bodySmall),
+
             SizedBox(
               width: double.infinity,
               child: Text(
-                S.isAr ? '${S.t('whyPrefix')}${r['reason']}' : '${r['reason']}',
-                textDirection: TextDirection.rtl,
+                '${S.t('whyPrefix')}${r['reason']}',
+                textDirection: S.isAr ? TextDirection.rtl : TextDirection.ltr,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           ],
+          if (r['duration_minutes'] != null)
+            Text(S.pick(['المدة التقريبية: ${r['duration_minutes']} دقيقة', 'Approx. ${r['duration_minutes']} min']), style: Theme.of(context).textTheme.bodySmall),
+          for (final reason in (r['explanations'] as List? ?? []))
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $reason', style: Theme.of(context).textTheme.bodySmall)),
           if (r['history_id'] != null)
             FeedbackRow(
+              key: ValueKey(r['history_id']),
+              isInformational: informational,
               historyId: (r['history_id'] as num).toInt(),
               initialHelpful: ((r['feedback'] as Map?)?['helpful'] as num?)?.toInt(),
               initialTried: (r['feedback'] as Map?)?['tried'] as bool?,
+              initialSuitable: (r['feedback'] as Map?)?['suitable'] as bool?,
+              onTriedChanged: (value) => setState(() {
+                final values = Map<String, dynamic>.from((r['feedback'] as Map?) ?? {});
+                values['tried'] = value;
+                r['feedback'] = values;
+              }),
             ),
         ],
       ),
@@ -124,7 +150,19 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
     if (recs.isEmpty) {
       return [_message(S.t('noSuggestionsNow'))];
     }
-    return [for (final r in recs) _recommendationCard(r)];
+    final completed = recs.where((r) => (r['feedback'] as Map?)?['tried'] == true).length;
+    return [
+      SectionCard(icon: '🌷', title: S.pick(['خطتك اليوم', 'Your plan today']),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(S.pick(['اختاري ما يناسبك دون ضغط. يمكنك وضع علامة على ما قرأتِه أو جرّبتِه.', 'Choose what suits you without pressure. Mark the ideas you read or try.'])),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(value: completed / recs.length),
+          const SizedBox(height: 4),
+          Text(S.pick(['$completed من ${recs.length}', '$completed of ${recs.length}'])),
+          TextButton(onPressed: _reload, child: Text(S.pick(['تحديث الخطة', 'Refresh plan']))),
+        ])),
+      for (final r in recs) _recommendationCard(r),
+    ];
   }
 
   @override
@@ -148,11 +186,6 @@ class _SuggestionsScreenState extends State<SuggestionsScreen> {
                     children: _body(snapshot),
                   ),
                 ),
-                if (!S.isAr)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(S.t('arabicOnlyNote'), style: Theme.of(context).textTheme.bodySmall),
-                  ),
                 Text(S.t('suggestionsDraft'), style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
